@@ -19,5 +19,3 @@ jobs:
           -v ${{ github.workspace }}:/srv/jekyll -v ${{ github.workspace }}/_site:/srv/jekyll/_site \
           jekyll/builder:latest /bin/bash -c "chmod -R 777 /srv/jekyll && bundle install && bundle exec jekyll build --future"
           
-      - name: Run pull request stats
-        uses: flowwer-dev/pull-request-stats@master
