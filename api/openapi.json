@@ -11,7 +11,7 @@
   },
   "servers": [
     {
-      "url": "https://api.vision.hossainkhan.com",
+      "url": "https://vision-api.hossainkhan.com",
       "description": "Production Cloudflare Worker"
     }
   ],

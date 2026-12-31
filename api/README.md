@@ -72,7 +72,7 @@ From the repo root you can also run `npm run build:api` and `npm run test:api`.
    - **Deploy command:** `npx wrangler deploy`
    - **Production branch:** `main`
 4. Deploy. On every push to `main` (including any new post or project), Cloudflare runs `npm run build`, regenerates `api/src/generated/content.json` from the repo's Markdown files, validates it, and deploys the updated Worker atomically.
-5. *(Optional)* Under **Settings → Domains & Routes**, add a custom domain such as `api.vision.hossainkhan.com`.
+5. Custom domain configured in **Settings → Domains & Routes**: `https://vision-api.hossainkhan.com` (interactive docs at `https://vision-api.hossainkhan.com/docs`).
 
 ## How Automatic Updates Work
 

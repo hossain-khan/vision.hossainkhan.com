@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://api.vision.hossainkhan.com/schemas/content-snapshot.schema.json",
+  "$id": "https://vision-api.hossainkhan.com/schemas/content-snapshot.schema.json",
   "title": "H.K. Vision API Content Snapshot",
   "description": "Build-time normalized content snapshot bundled into the Cloudflare Worker.",
   "type": "object",
