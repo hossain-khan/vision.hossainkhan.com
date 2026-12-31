@@ -7,6 +7,8 @@
     "optimize:images": "node script/optimize-images.mjs",
     "check:site": "node script/check-site.mjs",
     "test:e2e": "playwright test",
+    "build:api": "npm --prefix api run build",
+    "test:api": "npm --prefix api test",
     "test": "npm run check:site && npm run test:e2e"
   },
   "devDependencies": {

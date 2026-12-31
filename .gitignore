@@ -15,5 +15,9 @@ justify-cli
 ### Node & Playwright test artifacts
 node_modules/
 test-results/
+# Playwright artifacts
 playwright-report/
 blob-report/
+
+### Generated API content snapshot (rebuilt automatically on build/deploy)
+api/src/generated/

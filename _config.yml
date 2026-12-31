@@ -74,6 +74,7 @@ exclude:
   - blob-report
   - sample
   - script
+  - api
   - photos-schema.json
   - renovate.json
   - firebase.json

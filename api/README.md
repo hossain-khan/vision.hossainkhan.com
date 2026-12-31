@@ -1,0 +1,78 @@
+# H.K. Vision API (Cloudflare Workers)
+
+Public read-only REST API for [vision.hossainkhan.com](https://vision.hossainkhan.com/) exposing:
+
+- Portfolio projects (`_projects/*.md`) with structured EXIF, galleries, and WebP variants
+- Blog posts (`_posts/*.md`) with `body_markdown`, `body_html`, plain-text `excerpt`, galleries, and images
+- Static pages (`_pages/*.md`) and site metadata (`_data/settings.yml`)
+- Cross-collection search, filtering, sorting, and offset/page pagination
+
+The existing `photos.json` feed remains untouched for backward compatibility.
+
+## Endpoints (`/api/v1`)
+
+| Method | Path | Description |
+| --- | --- | --- |
+| `GET` | `/` or `/api/v1` | API discovery document |
+| `GET` | `/api/v1/health` | Liveness check & snapshot counts |
+| `GET` | `/api/v1/site` | Site title, navigation, social links, and build metadata |
+| `GET` | `/api/v1/projects` | Paginated portfolio projects |
+| `GET` | `/api/v1/projects/:slug` | Single project detail |
+| `GET` | `/api/v1/posts` | Paginated blog posts |
+| `GET` | `/api/v1/posts/:slug` | Single blog post detail |
+| `GET` | `/api/v1/pages` | Paginated static pages |
+| `GET` | `/api/v1/pages/:slug` | Single page detail |
+| `GET` | `/api/v1/search` | Search across projects, posts, and pages |
+| `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 specification |
+
+### Query Parameters (list & search endpoints)
+
+- `page` (default `1`), `limit` (default `20`, max `100`)
+- `q` — full-text search across title, excerpt, body, camera, and focal length
+- `year` — exact publication year (e.g. `2025`)
+- `from`, `to` — inclusive date bounds (`YYYY-MM-DD` or ISO-8601)
+- `camera` — case-insensitive match on EXIF camera name
+- `lens` — case-insensitive match on EXIF focal length or raw subtitle
+- `sort` — `newest` (default for projects/posts/search), `oldest`, or `title`
+- `type` (`/api/v1/search` only) — `project`, `post`, or `page`
+
+All responses include open CORS headers (`*`), `Cache-Control`, and weak `ETag` support (`304 Not Modified`).
+
+## Excluding Content from the Public API
+
+Everything in `_projects/`, `_posts/`, and `_pages/` is included by default. To keep an item out of the public API (e.g. portraits), add this to its YAML front matter:
+
+```yaml
+api_exclude: true
+```
+
+Draft items with `published: false` are also excluded automatically.
+
+## Local Commands
+
+All scripts use zero external npm dependencies (Node.js 20+):
+
+```bash
+cd api
+npm run build   # Generates src/generated/content.json & validates it
+npm test        # Builds snapshot, validates schema, runs node:test suite
+npm run dev     # Starts local Wrangler dev server
+```
+
+From the repo root you can also run `npm run build:api` and `npm run test:api`.
+
+## Connect to Cloudflare (Auto-Deploy on Push)
+
+1. In the **Cloudflare Dashboard**, go to **Workers & Pages** → **Create** → **Import a repository**.
+2. Select `hossain-khan/vision.hossainkhan.com` on GitHub.
+3. Configure the build settings:
+   - **Root directory:** `api`
+   - **Build command:** `npm run build`
+   - **Deploy command:** `npx wrangler deploy`
+   - **Production branch:** `main`
+4. Deploy. On every push to `main` (including any new post or project), Cloudflare runs `npm run build`, regenerates `api/src/generated/content.json` from the repo's Markdown files, validates it, and deploys the updated Worker atomically.
+5. *(Optional)* Under **Settings → Domains & Routes**, add a custom domain such as `api.vision.hossainkhan.com`.
+
+## How Automatic Updates Work
+
+Because `api/src/generated/content.json` is gitignored and built fresh on every deploy via `wrangler.toml`'s `[build] command = "npm run build"`, adding a new Markdown file to `_posts/` or `_projects/` and merging to `main` automatically exposes it in the API with no manual sync step.

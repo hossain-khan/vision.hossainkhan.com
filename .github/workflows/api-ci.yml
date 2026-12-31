@@ -1,0 +1,40 @@
+name: API CI
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'api/**'
+      - '_projects/**'
+      - '_posts/**'
+      - '_pages/**'
+      - '_data/**'
+      - '.github/workflows/api-ci.yml'
+  pull_request:
+    branches: [ main ]
+    paths:
+      - 'api/**'
+      - '_projects/**'
+      - '_posts/**'
+      - '_pages/**'
+      - '_data/**'
+      - '.github/workflows/api-ci.yml'
+
+jobs:
+  api-test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Build snapshot, validate schema, and run API tests
+        run: npm test
