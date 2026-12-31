@@ -103,6 +103,15 @@
         "camera": { "type": ["string", "null"] }
       }
     },
+    "quote_info": {
+      "type": "object",
+      "required": ["raw", "text", "author"],
+      "properties": {
+        "raw": { "type": "string" },
+        "text": { "type": "string" },
+        "author": { "type": ["string", "null"] }
+      }
+    },
     "gallery": {
       "type": "object",
       "required": ["columns", "layout", "images"],
@@ -125,6 +134,7 @@
         "url",
         "excerpt",
         "body_markdown",
+        "body_markdown_without_quote",
         "body_html",
         "galleries",
         "images"
@@ -146,8 +156,12 @@
         "exif": {
           "oneOf": [{ "$ref": "#/$defs/exif_info" }, { "type": "null" }]
         },
+        "quote": {
+          "oneOf": [{ "$ref": "#/$defs/quote_info" }, { "type": "null" }]
+        },
         "excerpt": { "type": "string" },
         "body_markdown": { "type": "string" },
+        "body_markdown_without_quote": { "type": "string" },
         "body_html": { "type": "string" },
         "galleries": {
           "type": "array",

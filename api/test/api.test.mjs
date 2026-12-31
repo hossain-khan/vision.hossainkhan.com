@@ -55,6 +55,10 @@ describe('H.K. Vision API v1', () => {
     assert.ok(data.exif?.camera);
     assert.ok(data.body_html.length > 0);
     assert.ok(data.body_markdown.length > 0);
+    assert.equal(data.quote?.author, 'Jim Bishop');
+    assert.ok(data.quote?.text.includes('Autumn carries more gold'));
+    assert.ok(data.body_markdown.includes('>'));
+    assert.ok(!data.body_markdown_without_quote.includes('>'));
 
     const missing = await handleRequest(req('/api/v1/projects/does-not-exist'));
     assert.equal(missing.status, 404);
@@ -67,6 +71,9 @@ describe('H.K. Vision API v1', () => {
     assert.equal(data.type, 'post');
     assert.ok(data.body_markdown.length > 0);
     assert.ok(data.body_html.length > 0);
+    assert.equal(data.quote?.author, 'John F. Kennedy');
+    assert.ok(data.quote?.text.includes('tied to the ocean'));
+    assert.ok(!data.body_markdown_without_quote.includes('tied to the ocean'));
     assert.ok(Array.isArray(data.galleries));
     assert.ok(data.galleries.length >= 1);
     assert.equal(data.galleries[0].layout, 'carousel');

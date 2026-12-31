@@ -30,7 +30,7 @@ function validateItem(item, expectedType, seenIds) {
   check(typeof item === 'object' && item !== null, `${label} must be an object`);
   if (!item || typeof item !== 'object') return;
 
-  for (const field of ['id', 'type', 'slug', 'title', 'url', 'excerpt', 'body_markdown', 'body_html']) {
+  for (const field of ['id', 'type', 'slug', 'title', 'url', 'excerpt', 'body_markdown', 'body_markdown_without_quote', 'body_html']) {
     check(typeof item[field] === 'string', `${label}.${field} must be a string`);
   }
   check(item.type === expectedType, `${label}.type must be "${expectedType}"`);
@@ -40,6 +40,12 @@ function validateItem(item, expectedType, seenIds) {
   check(Array.isArray(item.galleries), `${label}.galleries must be an array`);
   check(Array.isArray(item.images), `${label}.images must be an array`);
 
+  if (item.quote !== null && item.quote !== undefined) {
+    check(typeof item.quote === 'object', `${label}.quote must be an object or null`);
+    check(typeof item.quote.raw === 'string', `${label}.quote.raw must be a string`);
+    check(typeof item.quote.text === 'string', `${label}.quote.text must be a string`);
+    check(item.quote.author === null || typeof item.quote.author === 'string', `${label}.quote.author must be string or null`);
+  }
   if (item.featured_image !== undefined) {
     validateImageAsset(item.featured_image, `${label}.featured_image`);
   }
