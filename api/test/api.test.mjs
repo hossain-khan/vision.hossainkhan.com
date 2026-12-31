@@ -121,5 +121,8 @@ describe('H.K. Vision API v1', () => {
     assert.equal(specRes.status, 200);
     const spec = await specRes.json();
     assert.equal(spec.servers[0].url, 'https://vision-api.hossainkhan.com');
+    for (const schemaName of ['ContentItem', 'PaginatedItemsResponse', 'ItemDetailResponse', 'ExifInfo', 'QuoteInfo', 'ImageAsset', 'Gallery', 'ErrorResponse']) {
+      assert.ok(spec.components?.schemas?.[schemaName], `missing OpenAPI schema ${schemaName}`);
+    }
   });
 });
