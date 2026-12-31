@@ -89,6 +89,9 @@
             "webp_800": { "type": ["string", "null"] },
             "webp_1600": { "type": ["string", "null"] }
           }
+        },
+        "exif": {
+          "oneOf": [{ "$ref": "#/$defs/exif_info" }, { "type": "null" }]
         }
       }
     },
