@@ -9,6 +9,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { execFileSync } from 'node:child_process';
+import { readJpegExif, mergeExif } from './exif.mjs';
 
 const SCRIPT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const API_ROOT = path.resolve(SCRIPT_DIR, '..');
@@ -186,6 +187,25 @@ function loadImageVariants() {
   }
 }
 
+const exifCache = new Map();
+
+function getJpegExifForPath(imagePath) {
+  if (!imagePath || !imagePath.startsWith('/')) return null;
+  if (exifCache.has(imagePath)) return exifCache.get(imagePath);
+  let decodedPath = imagePath;
+  try {
+    decodedPath = decodeURIComponent(imagePath);
+  } catch {
+    // keep raw path if decoding fails
+  }
+  const fullPath = path.join(REPO_ROOT, decodedPath.replace(/^\/+/, ''));
+  // Ensure resolved path stays inside REPO_ROOT.
+  const resolved = path.resolve(fullPath);
+  const exif = resolved.startsWith(REPO_ROOT + path.sep) ? readJpegExif(resolved) : null;
+  exifCache.set(imagePath, exif);
+  return exif;
+}
+
 function buildImageAsset(imagePath, variantsMap, alt = '') {
   if (!imagePath) return null;
   const cleanPath = String(imagePath).trim();
@@ -202,6 +222,7 @@ function buildImageAsset(imagePath, variantsMap, alt = '') {
           webp_1600: variant.webp_1600 ? toAbsoluteUrl(variant.webp_1600) : null,
         }
       : null,
+    exif: getJpegExifForPath(cleanPath),
   };
 }
 
@@ -494,7 +515,15 @@ function loadCollection(dirName, type, variantsMap) {
     const yearMatch = date ? date.match(/^(\d{4})/) : null;
     const year = yearMatch ? Number(yearMatch[1]) : null;
     const subtitle = data.subtitle ? String(data.subtitle).trim() : null;
-    const exif = type === 'project' ? parseExif(subtitle) : null;
+    const featuredImage = data.featured_image
+      ? buildImageAsset(data.featured_image, variantsMap, data.title ? String(data.title).trim() : slug)
+      : null;
+    const galleries = extractGalleries(body, variantsMap);
+    const bodyImages = extractBodyImages(body, variantsMap);
+    const subtitleExif = type === 'project' ? parseExif(subtitle) : null;
+    const fallbackExif =
+      featuredImage?.exif || bodyImages.find((img) => img.exif)?.exif || null;
+    const exif = type === 'page' ? null : mergeExif(subtitleExif, fallbackExif);
     const plainText = toPlainText(body);
     const { quote, bodyWithoutQuote } = extractQuote(body);
     const bodyClean = stripGalleryBlocks(bodyWithoutQuote);
@@ -520,17 +549,15 @@ function loadCollection(dirName, type, variantsMap) {
       year,
       url: `${SITE_URL}${routePath}`,
       path: routePath,
-      featured_image: data.featured_image
-        ? buildImageAsset(data.featured_image, variantsMap, title)
-        : null,
+      featured_image: featuredImage,
       exif,
       quote,
       excerpt: makeExcerpt(data, plainText),
       body_markdown: body,
       body_markdown_clean: bodyClean,
       body_html: markdownToHtml(body),
-      galleries: extractGalleries(body, variantsMap),
-      images: extractBodyImages(body, variantsMap),
+      galleries,
+      images: bodyImages,
       search_text: searchParts.join(' ').toLowerCase(),
     });
   }

@@ -80,6 +80,9 @@ describe('H.K. Vision API v1', () => {
     assert.ok(Array.isArray(data.galleries));
     assert.ok(data.galleries.length >= 1);
     assert.equal(data.galleries[0].layout, 'carousel');
+    assert.ok(data.exif?.camera, 'expected blog post exif extracted from JPEG');
+    assert.ok(data.galleries[0].images[0].exif?.camera, 'expected gallery image exif extracted from JPEG');
+    assert.ok(data.images[0].exif?.camera, 'expected body image exif extracted from JPEG');
   });
 
   it('supports ETag 304 Not Modified responses', async () => {

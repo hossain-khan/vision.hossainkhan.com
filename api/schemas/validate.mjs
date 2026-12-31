@@ -23,6 +23,9 @@ function validateImageAsset(asset, label) {
   if (!asset || typeof asset !== 'object') return;
   check(typeof asset.url === 'string' && /^https?:\/\//.test(asset.url), `${label}.url must be an absolute URL`);
   check(typeof asset.path === 'string' && asset.path.length > 0, `${label}.path must be a non-empty string`);
+  if (asset.exif !== null && asset.exif !== undefined) {
+    check(typeof asset.exif === 'object', `${label}.exif must be an object or null`);
+  }
 }
 
 function validateItem(item, expectedType, seenIds) {
