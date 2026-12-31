@@ -493,7 +493,7 @@ function loadCollection(dirName, type, variantsMap) {
 
   const files = fs
     .readdirSync(dirPath)
-    .filter((f) => f.endsWith('.md'))
+    .filter((f) => f.endsWith('.md') && !f.startsWith('.') && !f.startsWith('_'))
     .sort();
 
   const items = [];
@@ -501,6 +501,10 @@ function loadCollection(dirName, type, variantsMap) {
 
   for (const filename of files) {
     const raw = fs.readFileSync(path.join(dirPath, filename), 'utf8');
+    // Match Jekyll behavior: skip non-content files without YAML front matter.
+    if (!raw.replace(/\r\n/g, '\n').startsWith('---\n')) {
+      continue;
+    }
     const { data, body } = parseFrontMatter(raw);
 
     // Opt-out privacy control: skip items explicitly excluded from the public API.
