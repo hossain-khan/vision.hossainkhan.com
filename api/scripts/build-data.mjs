@@ -527,7 +527,6 @@ function loadCollection(dirName, type, variantsMap) {
       quote,
       excerpt: makeExcerpt(data, plainText),
       body_markdown: body,
-      body_markdown_without_quote: bodyWithoutQuote,
       body_markdown_clean: bodyClean,
       body_html: markdownToHtml(body),
       galleries: extractGalleries(body, variantsMap),
