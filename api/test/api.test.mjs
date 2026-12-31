@@ -27,6 +27,16 @@ describe('H.K. Vision API v1', () => {
     assert.ok(body.counts.pages > 0);
   });
 
+  it('excludes dotfiles and non-content README files from collections', async () => {
+    const res = await handleRequest(req('/api/v1/search?limit=100'));
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    for (const item of body.items) {
+      assert.ok(!item.slug.startsWith('.'), `Unexpected dotfile slug: ${item.slug}`);
+      assert.ok(!/^readme/i.test(item.slug), `Unexpected README slug: ${item.slug}`);
+    }
+  });
+
   it('supports OPTIONS CORS preflight', async () => {
     const res = await handleRequest(req('/api/v1/projects', {}, 'OPTIONS'));
     assert.equal(res.status, 204);
