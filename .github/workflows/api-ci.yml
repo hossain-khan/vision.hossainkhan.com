@@ -36,5 +36,8 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Verify lockfile (matches Cloudflare npm clean-install)
+        run: npm ci --progress=false
+
       - name: Build snapshot, validate schema, and run API tests
         run: npm test
