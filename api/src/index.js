@@ -163,6 +163,30 @@ function paginateResponse(items, url, request, env, defaultSort = 'newest') {
   );
 }
 
+function scalarDocsResponse(request) {
+  const html = `<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>${snapshot.site.title} API Reference</title>
+  </head>
+  <body>
+    <script id="api-reference" data-url="/api/v1/openapi.json"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@scalar/api-reference"></script>
+  </body>
+</html>`;
+
+  return new Response(request.method === 'HEAD' ? null : html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=3600',
+      ...CORS_HEADERS,
+    },
+  });
+}
+
 export function handleRequest(request, env = {}) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -181,6 +205,7 @@ export function handleRequest(request, env = {}) {
         name: `${snapshot.site.title} API`,
         version: snapshot.meta.api_version,
         endpoints: {
+          docs: '/api/v1/docs',
           health: '/api/v1/health',
           site: '/api/v1/site',
           projects: '/api/v1/projects',
@@ -222,8 +247,19 @@ export function handleRequest(request, env = {}) {
     );
   }
 
+  if (pathname === '/docs' || pathname === '/api/v1/docs') {
+    return scalarDocsResponse(request);
+  }
+
   if (pathname === '/api/v1/openapi.json') {
-    return jsonResponse(openapi, request, env);
+    return jsonResponse(
+      {
+        ...openapi,
+        servers: [{ url: url.origin, description: 'Current API host' }],
+      },
+      request,
+      env
+    );
   }
 
   if (pathname === '/api/v1/projects') {
