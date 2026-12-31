@@ -125,4 +125,76 @@ describe('H.K. Vision API v1', () => {
       assert.ok(spec.components?.schemas?.[schemaName], `missing OpenAPI schema ${schemaName}`);
     }
   });
+
+  it('keeps openapi.json in sync with live API routes and payload keys', async () => {
+    const spec = await (await handleRequest(req('/api/v1/openapi.json'))).json();
+    const schemas = spec.components.schemas;
+
+    const assertKeysDocumented = (obj, schemaName, label) => {
+      const schemaProps = Object.keys(schemas[schemaName]?.properties || {});
+      for (const key of Object.keys(obj || {})) {
+        assert.ok(
+          schemaProps.includes(key),
+          `OpenAPI drift: "${label}.${key}" is missing from components.schemas.${schemaName}`
+        );
+      }
+    };
+
+    const assertRefsResolve = (node) => {
+      if (Array.isArray(node)) {
+        node.forEach(assertRefsResolve);
+      } else if (node && typeof node === 'object') {
+        if (typeof node.$ref === 'string') {
+          assert.ok(node.$ref.startsWith('#/'), `Unsupported $ref: ${node.$ref}`);
+          const target = node.$ref
+            .slice(2)
+            .split('/')
+            .reduce((cur, part) => (cur && part in cur ? cur[part] : undefined), spec);
+          assert.ok(target !== undefined, `Broken OpenAPI $ref: ${node.$ref}`);
+        }
+        Object.values(node).forEach(assertRefsResolve);
+      }
+    };
+
+    assertRefsResolve(spec);
+
+    // Every JSON endpoint listed in discovery must exist in openapi.paths
+    const discovery = await (await handleRequest(req('/api/v1'))).json();
+    assertKeysDocumented(discovery, 'DiscoveryResponse', 'discovery');
+    for (const [name, route] of Object.entries(discovery.endpoints)) {
+      if (name === 'docs') continue; // HTML Scalar UI, not a JSON API route
+      assert.ok(spec.paths[route], `OpenAPI drift: discovery endpoint "${route}" missing from openapi.paths`);
+    }
+
+    // Verify Health & Site responses
+    const health = await (await handleRequest(req('/api/v1/health'))).json();
+    assertKeysDocumented(health, 'HealthResponse', 'health');
+    assertKeysDocumented(health.counts, 'ApiCounts', 'health.counts');
+
+    const site = await (await handleRequest(req('/api/v1/site'))).json();
+    assertKeysDocumented(site, 'SiteResponse', 'site');
+    assertKeysDocumented(site.meta, 'SnapshotMeta', 'site.meta');
+    assertKeysDocumented(site.site, 'SiteInfo', 'site.site');
+
+    // Verify paginated project response & nested models
+    const projects = await (await handleRequest(req('/api/v1/projects?limit=1'))).json();
+    assertKeysDocumented(projects, 'PaginatedItemsResponse', 'projects');
+    assertKeysDocumented(projects.meta, 'ApiMeta', 'projects.meta');
+    assertKeysDocumented(projects.pagination, 'Pagination', 'projects.pagination');
+    assertKeysDocumented(projects.items[0], 'ContentItem', 'project');
+
+    // Verify blog post detail response & nested EXIF/quote/gallery/image models
+    const { data: post } = await (await handleRequest(req('/api/v1/posts/beacon-of-hope'))).json();
+    assertKeysDocumented(post, 'ContentItem', 'post');
+    if (post.exif) assertKeysDocumented(post.exif, 'ExifInfo', 'post.exif');
+    if (post.quote) assertKeysDocumented(post.quote, 'QuoteInfo', 'post.quote');
+    if (post.featured_image) assertKeysDocumented(post.featured_image, 'ImageAsset', 'post.featured_image');
+    if (post.galleries[0]) {
+      assertKeysDocumented(post.galleries[0], 'Gallery', 'post.galleries[0]');
+      if (post.galleries[0].images[0]) {
+        assertKeysDocumented(post.galleries[0].images[0], 'ImageAsset', 'post.galleries[0].images[0]');
+      }
+    }
+    if (post.images[0]) assertKeysDocumented(post.images[0], 'ImageAsset', 'post.images[0]');
+  });
 });
