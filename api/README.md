@@ -14,6 +14,7 @@ The existing `photos.json` feed remains untouched for backward compatibility.
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/` or `/api/v1` | API discovery document |
+| `GET` | `/docs` or `/api/v1/docs` | Interactive OpenAPI client powered by Scalar |
 | `GET` | `/api/v1/health` | Liveness check & snapshot counts |
 | `GET` | `/api/v1/site` | Site title, navigation, social links, and build metadata |
 | `GET` | `/api/v1/projects` | Paginated portfolio projects |

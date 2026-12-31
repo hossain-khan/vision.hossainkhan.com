@@ -93,4 +93,20 @@ describe('H.K. Vision API v1', () => {
     const searchBody = await search.json();
     assert.ok(searchBody.items.some((item) => item.slug === 'beacon-of-hope'));
   });
+
+  it('serves Scalar API docs and dynamic OpenAPI server origin', async () => {
+    for (const path of ['/docs', '/api/v1/docs']) {
+      const res = await handleRequest(req(path));
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get('content-type') || '', /text\/html/);
+      const html = await res.text();
+      assert.ok(html.includes('@scalar/api-reference'));
+      assert.ok(html.includes('/api/v1/openapi.json'));
+    }
+
+    const specRes = await handleRequest(new Request('https://vision-api.hossainkhan.com/api/v1/openapi.json'));
+    assert.equal(specRes.status, 200);
+    const spec = await specRes.json();
+    assert.equal(spec.servers[0].url, 'https://vision-api.hossainkhan.com');
+  });
 });
