@@ -1,9 +1,6 @@
-name = "hk-vision-api"
+name = "vision-hossainkhan-com-api-server"
 main = "src/index.js"
 compatibility_date = "2026-04-01"
-
-[build]
-command = "npm run build"
 
 [vars]
 SITE_URL = "https://vision.hossainkhan.com"
