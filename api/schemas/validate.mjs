@@ -30,7 +30,7 @@ function validateItem(item, expectedType, seenIds) {
   check(typeof item === 'object' && item !== null, `${label} must be an object`);
   if (!item || typeof item !== 'object') return;
 
-  for (const field of ['id', 'type', 'slug', 'title', 'url', 'excerpt', 'body_markdown', 'body_markdown_without_quote', 'body_html']) {
+  for (const field of ['id', 'type', 'slug', 'title', 'url', 'excerpt', 'body_markdown', 'body_markdown_without_quote', 'body_markdown_clean', 'body_html']) {
     check(typeof item[field] === 'string', `${label}.${field} must be a string`);
   }
   check(item.type === expectedType, `${label}.type must be "${expectedType}"`);

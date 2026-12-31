@@ -135,6 +135,7 @@
         "excerpt",
         "body_markdown",
         "body_markdown_without_quote",
+        "body_markdown_clean",
         "body_html",
         "galleries",
         "images"
@@ -162,6 +163,7 @@
         "excerpt": { "type": "string" },
         "body_markdown": { "type": "string" },
         "body_markdown_without_quote": { "type": "string" },
+        "body_markdown_clean": { "type": "string" },
         "body_html": { "type": "string" },
         "galleries": {
           "type": "array",

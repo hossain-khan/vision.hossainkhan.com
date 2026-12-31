@@ -412,6 +412,13 @@ function extractQuote(markdownBody) {
   };
 }
 
+function stripGalleryBlocks(markdownBody) {
+  return markdownBody
+    .replace(/<div\s+[^>]*class=["'][^"']*\bgallery\b[^"']*["'][^>]*>[\s\S]*?<\/div>/gi, '')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+}
+
 function toPlainText(md) {
   return md
     .replace(/<[^>]+>/g, ' ')
@@ -490,6 +497,7 @@ function loadCollection(dirName, type, variantsMap) {
     const exif = type === 'project' ? parseExif(subtitle) : null;
     const plainText = toPlainText(body);
     const { quote, bodyWithoutQuote } = extractQuote(body);
+    const bodyClean = stripGalleryBlocks(bodyWithoutQuote);
     const title = data.title ? String(data.title).trim() : slug;
 
     const searchParts = [
@@ -520,6 +528,7 @@ function loadCollection(dirName, type, variantsMap) {
       excerpt: makeExcerpt(data, plainText),
       body_markdown: body,
       body_markdown_without_quote: bodyWithoutQuote,
+      body_markdown_clean: bodyClean,
       body_html: markdownToHtml(body),
       galleries: extractGalleries(body, variantsMap),
       images: extractBodyImages(body, variantsMap),
