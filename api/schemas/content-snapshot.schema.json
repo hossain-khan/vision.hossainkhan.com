@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://api.vision.hossainkhan.com/schemas/content-snapshot.schema.json",
+  "title": "H.K. Vision API Content Snapshot",
+  "description": "Build-time normalized content snapshot bundled into the Cloudflare Worker.",
+  "type": "object",
+  "required": ["meta", "site", "projects", "posts", "pages"],
+  "additionalProperties": false,
+  "properties": {
+    "meta": {
+      "type": "object",
+      "required": ["schema_version", "api_version", "generated_at", "counts"],
+      "properties": {
+        "schema_version": { "type": "string" },
+        "api_version": { "type": "string", "const": "v1" },
+        "generated_at": { "type": "string" },
+        "source_commit": { "type": ["string", "null"] },
+        "counts": {
+          "type": "object",
+          "required": ["projects", "posts", "pages", "excluded"],
+          "properties": {
+            "projects": { "type": "integer", "minimum": 0 },
+            "posts": { "type": "integer", "minimum": 0 },
+            "pages": { "type": "integer", "minimum": 0 },
+            "excluded": { "type": "integer", "minimum": 0 }
+          }
+        }
+      }
+    },
+    "site": {
+      "type": "object",
+      "required": ["title", "url", "navigation", "socials"],
+      "properties": {
+        "title": { "type": "string" },
+        "url": { "type": "string" },
+        "tagline": { "type": "string" },
+        "favicon": { "type": ["string", "null"] },
+        "navigation": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["title", "url"],
+            "properties": {
+              "title": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        },
+        "socials": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "url"],
+            "properties": {
+              "name": { "type": "string" },
+              "url": { "type": "string" }
+            }
+          }
+        },
+        "legacy_photos_feed": { "type": "string" }
+      }
+    },
+    "projects": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/content_item" }
+    },
+    "posts": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/content_item" }
+    },
+    "pages": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/content_item" }
+    }
+  },
+  "$defs": {
+    "image_asset": {
+      "type": "object",
+      "required": ["url", "path"],
+      "properties": {
+        "url": { "type": "string" },
+        "path": { "type": "string" },
+        "alt": { "type": "string" },
+        "width": { "type": ["integer", "null"] },
+        "height": { "type": ["integer", "null"] },
+        "variants": {
+          "type": ["object", "null"],
+          "properties": {
+            "webp_800": { "type": ["string", "null"] },
+            "webp_1600": { "type": ["string", "null"] }
+          }
+        }
+      }
+    },
+    "exif_info": {
+      "type": "object",
+      "properties": {
+        "raw": { "type": ["string", "null"] },
+        "aperture": { "type": ["string", "null"] },
+        "shutter_speed": { "type": ["string", "null"] },
+        "focal_length": { "type": ["string", "null"] },
+        "iso": { "type": ["string", "null"] },
+        "camera": { "type": ["string", "null"] }
+      }
+    },
+    "gallery": {
+      "type": "object",
+      "required": ["columns", "layout", "images"],
+      "properties": {
+        "columns": { "type": "integer", "minimum": 1 },
+        "layout": { "type": "string", "enum": ["carousel", "grid"] },
+        "images": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/image_asset" }
+        }
+      }
+    },
+    "content_item": {
+      "type": "object",
+      "required": [
+        "id",
+        "type",
+        "slug",
+        "title",
+        "url",
+        "excerpt",
+        "body_markdown",
+        "body_html",
+        "galleries",
+        "images"
+      ],
+      "properties": {
+        "id": { "type": "string" },
+        "type": { "type": "string", "enum": ["project", "post", "page"] },
+        "slug": { "type": "string" },
+        "title": { "type": "string" },
+        "subtitle": { "type": ["string", "null"] },
+        "description": { "type": ["string", "null"] },
+        "date": { "type": ["string", "null"] },
+        "year": { "type": ["integer", "null"] },
+        "url": { "type": "string" },
+        "path": { "type": "string" },
+        "featured_image": {
+          "oneOf": [{ "$ref": "#/$defs/image_asset" }, { "type": "null" }]
+        },
+        "exif": {
+          "oneOf": [{ "$ref": "#/$defs/exif_info" }, { "type": "null" }]
+        },
+        "excerpt": { "type": "string" },
+        "body_markdown": { "type": "string" },
+        "body_html": { "type": "string" },
+        "galleries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/gallery" }
+        },
+        "images": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/image_asset" }
+        },
+        "search_text": { "type": "string" }
+      }
+    }
+  }
+}
