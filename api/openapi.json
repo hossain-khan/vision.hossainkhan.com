@@ -3,7 +3,7 @@
   "info": {
     "title": "H.K. Vision API",
     "version": "1.0.0",
-    "description": "Public read-only edge API exposing portfolio projects, blog posts, static pages, structured EXIF metadata, galleries, and responsive image variants from vision.hossainkhan.com.",
+    "description": "Public read-only edge API exposing portfolio projects, blog posts, static pages, structured EXIF metadata, extracted quotes, galleries, and responsive image variants from vision.hossainkhan.com.",
     "contact": {
       "name": "Hossain Khan",
       "url": "https://vision.hossainkhan.com/contact"
@@ -16,132 +16,841 @@
     }
   ],
   "paths": {
+    "/api/v1": {
+      "get": {
+        "operationId": "getDiscovery",
+        "summary": "API discovery document",
+        "responses": {
+          "200": {
+            "description": "API metadata and available endpoint paths",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DiscoveryResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/health": {
       "get": {
+        "operationId": "getHealth",
         "summary": "Health and snapshot status",
         "responses": {
-          "200": { "description": "Service is healthy with snapshot metadata" }
+          "200": {
+            "description": "Service is healthy with snapshot metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                },
+                "example": {
+                  "status": "ok",
+                  "api_version": "v1",
+                  "schema_version": "1.0.0",
+                  "generated_at": "2026-12-31T13:33:01.773Z",
+                  "source_commit": "5fc73e3f8647449c55f3a64f57a297a58c8926b1",
+                  "counts": {
+                    "projects": 33,
+                    "posts": 29,
+                    "pages": 3,
+                    "excluded": 0
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/site": {
       "get": {
+        "operationId": "getSite",
         "summary": "Site metadata, navigation, social links, and snapshot counts",
         "responses": {
-          "200": { "description": "Site configuration and build metadata" }
+          "200": {
+            "description": "Site configuration and build metadata",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SiteResponse"
+                },
+                "example": {
+                  "meta": {
+                    "schema_version": "1.0.0",
+                    "api_version": "v1",
+                    "generated_at": "2026-12-31T13:33:01.773Z",
+                    "source_commit": "5fc73e3f8647449c55f3a64f57a297a58c8926b1",
+                    "counts": {
+                      "projects": 33,
+                      "posts": 29,
+                      "pages": 3,
+                      "excluded": 0
+                    }
+                  },
+                  "site": {
+                    "title": "H.K. Vision",
+                    "url": "https://vision.hossainkhan.com",
+                    "tagline": "Vision though H.K.'s 👁️",
+                    "favicon": "https://vision.hossainkhan.com/images/favicon.png",
+                    "navigation": [
+                      {
+                        "title": "Portfolio",
+                        "url": "https://vision.hossainkhan.com/"
+                      },
+                      {
+                        "title": "Blog",
+                        "url": "https://vision.hossainkhan.com/blog/"
+                      },
+                      {
+                        "title": "Contact",
+                        "url": "https://vision.hossainkhan.com/contact"
+                      },
+                      {
+                        "title": "About",
+                        "url": "https://vision.hossainkhan.com/about"
+                      }
+                    ],
+                    "socials": [
+                      {
+                        "name": "facebook",
+                        "url": "https://www.facebook.com/HKPhotography.ca"
+                      },
+                      {
+                        "name": "instagram",
+                        "url": "https://www.instagram.com/hossainkhan/"
+                      },
+                      {
+                        "name": "google-play",
+                        "url": "https://play.google.com/store/apps/details?id=com.hossainkhan.vision"
+                      },
+                      {
+                        "name": "couch",
+                        "url": "https://hossain-khan.github.io/hk-vision-slideshow/"
+                      },
+                      {
+                        "name": "pen-nib",
+                        "url": "https://hossain.dev/"
+                      },
+                      {
+                        "name": "connectdevelop",
+                        "url": "https://hossainkhan.com/"
+                      }
+                    ],
+                    "legacy_photos_feed": "https://vision.hossainkhan.com/photos.json"
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/projects": {
       "get": {
+        "operationId": "listProjects",
         "summary": "List featured portfolio projects",
         "parameters": [
-          { "$ref": "#/components/parameters/page" },
-          { "$ref": "#/components/parameters/limit" },
-          { "$ref": "#/components/parameters/q" },
-          { "$ref": "#/components/parameters/year" },
-          { "$ref": "#/components/parameters/from" },
-          { "$ref": "#/components/parameters/to" },
-          { "$ref": "#/components/parameters/camera" },
-          { "$ref": "#/components/parameters/lens" },
-          { "$ref": "#/components/parameters/sort" }
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/from"
+          },
+          {
+            "$ref": "#/components/parameters/to"
+          },
+          {
+            "$ref": "#/components/parameters/camera"
+          },
+          {
+            "$ref": "#/components/parameters/lens"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          }
         ],
         "responses": {
-          "200": { "description": "Paginated list of projects" }
+          "200": {
+            "description": "Paginated list of portfolio projects",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedItemsResponse"
+                },
+                "example": {
+                  "meta": {
+                    "api_version": "v1",
+                    "generated_at": "2026-12-31T13:33:01.773Z",
+                    "source_commit": "5fc73e3f8647449c55f3a64f57a297a58c8926b1"
+                  },
+                  "pagination": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 33,
+                    "total_pages": 2,
+                    "next": "/api/v1/projects?page=2&limit=20",
+                    "prev": null
+                  },
+                  "items": [
+                    {
+                      "id": "project:crimson-carpet",
+                      "type": "project",
+                      "slug": "crimson-carpet",
+                      "title": "Crimson Carpet 🍂",
+                      "subtitle": "f: 1.68, t: 1/507, l: 6.9mm, Pixel 9 Pro XL",
+                      "description": null,
+                      "date": "2025-10-17T13:24:00Z",
+                      "year": 2025,
+                      "url": "https://vision.hossainkhan.com/project/crimson-carpet",
+                      "path": "/project/crimson-carpet",
+                      "featured_image": {
+                        "url": "https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200.jpg",
+                        "path": "/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200.jpg",
+                        "alt": "Crimson Carpet 🍂",
+                        "width": 2617,
+                        "height": 1200,
+                        "variants": {
+                          "webp_800": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200-800w.webp",
+                          "webp_1600": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200-1600w.webp"
+                        },
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/507, l: 6.9mm, ISO 22, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/507",
+                          "focal_length": "6.9mm",
+                          "iso": "22",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/507, l: 6.9mm, Pixel 9 Pro XL",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/507",
+                        "focal_length": "6.9mm",
+                        "iso": "22",
+                        "camera": "Pixel 9 Pro XL"
+                      },
+                      "quote": {
+                        "raw": "\"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop",
+                        "text": "Autumn carries more gold in its pocket than all the other seasons.",
+                        "author": "Jim Bishop"
+                      },
+                      "excerpt": "Crimson Carpet 🍂 Near Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant…",
+                      "body_markdown": "![](/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg)\n\n## Crimson Carpet 🍂\nNear Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.\n\n> \"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop",
+                      "body_markdown_clean": "![](/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg)\n\n## Crimson Carpet 🍂\nNear Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.",
+                      "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg\" alt=\"\"></p>\n<p>## Crimson Carpet 🍂<br>Near Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.</p>\n<blockquote><p>\"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop</p></blockquote>",
+                      "galleries": [],
+                      "images": [
+                        {
+                          "url": "https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg",
+                          "path": "/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg",
+                          "alt": "",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/507, l: 6.9mm, ISO 22, Google Pixel 9 Pro XL",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/507",
+                            "focal_length": "6.9mm",
+                            "iso": "22",
+                            "camera": "Google Pixel 9 Pro XL"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/projects/{slug}": {
       "get": {
+        "operationId": "getProjectBySlug",
         "summary": "Get a single portfolio project by slug",
-        "parameters": [{ "$ref": "#/components/parameters/slug" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slug"
+          }
+        ],
         "responses": {
-          "200": { "description": "Project detail" },
-          "404": { "description": "Project not found" }
+          "200": {
+            "description": "Project detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetailResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "project:crimson-carpet",
+                    "type": "project",
+                    "slug": "crimson-carpet",
+                    "title": "Crimson Carpet 🍂",
+                    "subtitle": "f: 1.68, t: 1/507, l: 6.9mm, Pixel 9 Pro XL",
+                    "description": null,
+                    "date": "2025-10-17T13:24:00Z",
+                    "year": 2025,
+                    "url": "https://vision.hossainkhan.com/project/crimson-carpet",
+                    "path": "/project/crimson-carpet",
+                    "featured_image": {
+                      "url": "https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200.jpg",
+                      "path": "/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200.jpg",
+                      "alt": "Crimson Carpet 🍂",
+                      "width": 2617,
+                      "height": 1200,
+                      "variants": {
+                        "webp_800": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200-800w.webp",
+                        "webp_1600": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200-1600w.webp"
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/507, l: 6.9mm, ISO 22, Google Pixel 9 Pro XL",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/507",
+                        "focal_length": "6.9mm",
+                        "iso": "22",
+                        "camera": "Google Pixel 9 Pro XL"
+                      }
+                    },
+                    "exif": {
+                      "raw": "f: 1.68, t: 1/507, l: 6.9mm, Pixel 9 Pro XL",
+                      "aperture": "1.68",
+                      "shutter_speed": "1/507",
+                      "focal_length": "6.9mm",
+                      "iso": "22",
+                      "camera": "Pixel 9 Pro XL"
+                    },
+                    "quote": {
+                      "raw": "\"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop",
+                      "text": "Autumn carries more gold in its pocket than all the other seasons.",
+                      "author": "Jim Bishop"
+                    },
+                    "excerpt": "Crimson Carpet 🍂 Near Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant…",
+                    "body_markdown": "![](/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg)\n\n## Crimson Carpet 🍂\nNear Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.\n\n> \"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop",
+                    "body_markdown_clean": "![](/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg)\n\n## Crimson Carpet 🍂\nNear Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.",
+                    "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg\" alt=\"\"></p>\n<p>## Crimson Carpet 🍂<br>Near Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.</p>\n<blockquote><p>\"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop</p></blockquote>",
+                    "galleries": [],
+                    "images": [
+                      {
+                        "url": "https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg",
+                        "path": "/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg",
+                        "alt": "",
+                        "width": null,
+                        "height": null,
+                        "variants": null,
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/507, l: 6.9mm, ISO 22, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/507",
+                          "focal_length": "6.9mm",
+                          "iso": "22",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Project not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found",
+                    "message": "Item \"does-not-exist\" not found."
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/posts": {
       "get": {
+        "operationId": "listPosts",
         "summary": "List blog posts",
         "parameters": [
-          { "$ref": "#/components/parameters/page" },
-          { "$ref": "#/components/parameters/limit" },
-          { "$ref": "#/components/parameters/q" },
-          { "$ref": "#/components/parameters/year" },
-          { "$ref": "#/components/parameters/from" },
-          { "$ref": "#/components/parameters/to" },
-          { "$ref": "#/components/parameters/sort" }
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/from"
+          },
+          {
+            "$ref": "#/components/parameters/to"
+          },
+          {
+            "$ref": "#/components/parameters/camera"
+          },
+          {
+            "$ref": "#/components/parameters/lens"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          }
         ],
         "responses": {
-          "200": { "description": "Paginated list of blog posts" }
+          "200": {
+            "description": "Paginated list of blog posts",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedItemsResponse"
+                },
+                "example": {
+                  "meta": {
+                    "api_version": "v1",
+                    "generated_at": "2026-12-31T13:33:01.773Z",
+                    "source_commit": "5fc73e3f8647449c55f3a64f57a297a58c8926b1"
+                  },
+                  "pagination": {
+                    "page": 1,
+                    "limit": 20,
+                    "total": 29,
+                    "total_pages": 2,
+                    "next": "/api/v1/posts?page=2&limit=20",
+                    "prev": null
+                  },
+                  "items": [
+                    {
+                      "id": "post:beacon-of-hope",
+                      "type": "post",
+                      "slug": "beacon-of-hope",
+                      "title": "Beacon of Hope 🗼",
+                      "subtitle": null,
+                      "description": null,
+                      "date": "2025-10-09T15:08:00Z",
+                      "year": 2025,
+                      "url": "https://vision.hossainkhan.com/blog/beacon-of-hope",
+                      "path": "/blog/beacon-of-hope",
+                      "featured_image": {
+                        "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000.jpg",
+                        "path": "/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000.jpg",
+                        "alt": "Beacon of Hope 🗼",
+                        "width": 1718,
+                        "height": 999,
+                        "variants": {
+                          "webp_800": "https://vision.hossainkhan.com/images/webp/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000-800w.webp",
+                          "webp_1600": "https://vision.hossainkhan.com/images/webp/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000-1600w.webp"
+                        },
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/1912",
+                          "focal_length": "6.9mm",
+                          "iso": "21",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/1912",
+                        "focal_length": "6.9mm",
+                        "iso": "21",
+                        "camera": "Google Pixel 9 Pro XL"
+                      },
+                      "quote": {
+                        "raw": "\"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy",
+                        "text": "We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.",
+                        "author": "John F. Kennedy"
+                      },
+                      "excerpt": "Beacon of Hope 🗼 Peggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms,…",
+                      "body_markdown": "![](/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg)\n\n## Beacon of Hope 🗼\n\nPeggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.\n\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg\">\n</div>\n\n> \"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy",
+                      "body_markdown_clean": "![](/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg)\n\n## Beacon of Hope 🗼\n\nPeggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.",
+                      "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg\" alt=\"\"></p>\n<h2>Beacon of Hope 🗼</h2>\n<p>Peggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.</p>\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg\">\n</div>\n<blockquote><p>\"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy</p></blockquote>",
+                      "galleries": [
+                        {
+                          "columns": 1,
+                          "layout": "carousel",
+                          "images": [
+                            {
+                              "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                              "path": "/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                              "alt": "",
+                              "width": null,
+                              "height": null,
+                              "variants": null,
+                              "exif": {
+                                "raw": "f: 1.68, t: 1/3534, l: 6.9mm, ISO 20, Google Pixel 9 Pro XL",
+                                "aperture": "1.68",
+                                "shutter_speed": "1/3534",
+                                "focal_length": "6.9mm",
+                                "iso": "20",
+                                "camera": "Google Pixel 9 Pro XL"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "images": [
+                        {
+                          "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg",
+                          "path": "/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg",
+                          "alt": "",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/1912",
+                            "focal_length": "6.9mm",
+                            "iso": "21",
+                            "camera": "Google Pixel 9 Pro XL"
+                          }
+                        },
+                        {
+                          "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                          "path": "/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                          "alt": "",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/3534, l: 6.9mm, ISO 20, Google Pixel 9 Pro XL",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/3534",
+                            "focal_length": "6.9mm",
+                            "iso": "20",
+                            "camera": "Google Pixel 9 Pro XL"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/posts/{slug}": {
       "get": {
+        "operationId": "getPostBySlug",
         "summary": "Get a single blog post by slug",
-        "parameters": [{ "$ref": "#/components/parameters/slug" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slug"
+          }
+        ],
         "responses": {
-          "200": { "description": "Blog post detail" },
-          "404": { "description": "Post not found" }
+          "200": {
+            "description": "Blog post detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetailResponse"
+                },
+                "example": {
+                  "data": {
+                    "id": "post:beacon-of-hope",
+                    "type": "post",
+                    "slug": "beacon-of-hope",
+                    "title": "Beacon of Hope 🗼",
+                    "subtitle": null,
+                    "description": null,
+                    "date": "2025-10-09T15:08:00Z",
+                    "year": 2025,
+                    "url": "https://vision.hossainkhan.com/blog/beacon-of-hope",
+                    "path": "/blog/beacon-of-hope",
+                    "featured_image": {
+                      "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000.jpg",
+                      "path": "/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000.jpg",
+                      "alt": "Beacon of Hope 🗼",
+                      "width": 1718,
+                      "height": 999,
+                      "variants": {
+                        "webp_800": "https://vision.hossainkhan.com/images/webp/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000-800w.webp",
+                        "webp_1600": "https://vision.hossainkhan.com/images/webp/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000-1600w.webp"
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/1912",
+                        "focal_length": "6.9mm",
+                        "iso": "21",
+                        "camera": "Google Pixel 9 Pro XL"
+                      }
+                    },
+                    "exif": {
+                      "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                      "aperture": "1.68",
+                      "shutter_speed": "1/1912",
+                      "focal_length": "6.9mm",
+                      "iso": "21",
+                      "camera": "Google Pixel 9 Pro XL"
+                    },
+                    "quote": {
+                      "raw": "\"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy",
+                      "text": "We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.",
+                      "author": "John F. Kennedy"
+                    },
+                    "excerpt": "Beacon of Hope 🗼 Peggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms,…",
+                    "body_markdown": "![](/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg)\n\n## Beacon of Hope 🗼\n\nPeggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.\n\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg\">\n</div>\n\n> \"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy",
+                    "body_markdown_clean": "![](/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg)\n\n## Beacon of Hope 🗼\n\nPeggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.",
+                    "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg\" alt=\"\"></p>\n<h2>Beacon of Hope 🗼</h2>\n<p>Peggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.</p>\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg\">\n</div>\n<blockquote><p>\"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy</p></blockquote>",
+                    "galleries": [
+                      {
+                        "columns": 1,
+                        "layout": "carousel",
+                        "images": [
+                          {
+                            "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                            "path": "/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                            "alt": "",
+                            "width": null,
+                            "height": null,
+                            "variants": null,
+                            "exif": {
+                              "raw": "f: 1.68, t: 1/3534, l: 6.9mm, ISO 20, Google Pixel 9 Pro XL",
+                              "aperture": "1.68",
+                              "shutter_speed": "1/3534",
+                              "focal_length": "6.9mm",
+                              "iso": "20",
+                              "camera": "Google Pixel 9 Pro XL"
+                            }
+                          }
+                        ]
+                      }
+                    ],
+                    "images": [
+                      {
+                        "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg",
+                        "path": "/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg",
+                        "alt": "",
+                        "width": null,
+                        "height": null,
+                        "variants": null,
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/1912",
+                          "focal_length": "6.9mm",
+                          "iso": "21",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      },
+                      {
+                        "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                        "path": "/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                        "alt": "",
+                        "width": null,
+                        "height": null,
+                        "variants": null,
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/3534, l: 6.9mm, ISO 20, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/3534",
+                          "focal_length": "6.9mm",
+                          "iso": "20",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Post not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found",
+                    "message": "Item \"does-not-exist\" not found."
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/pages": {
       "get": {
+        "operationId": "listPages",
         "summary": "List static pages",
         "parameters": [
-          { "$ref": "#/components/parameters/page" },
-          { "$ref": "#/components/parameters/limit" },
-          { "$ref": "#/components/parameters/q" },
-          { "$ref": "#/components/parameters/sort" }
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          },
+          {
+            "$ref": "#/components/parameters/q"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          }
         ],
         "responses": {
-          "200": { "description": "Paginated list of static pages" }
+          "200": {
+            "description": "Paginated list of static pages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedItemsResponse"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/pages/{slug}": {
       "get": {
+        "operationId": "getPageBySlug",
         "summary": "Get a single static page by slug",
-        "parameters": [{ "$ref": "#/components/parameters/slug" }],
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/slug"
+          }
+        ],
         "responses": {
-          "200": { "description": "Page detail" },
-          "404": { "description": "Page not found" }
+          "200": {
+            "description": "Page detail",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ItemDetailResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Page not found",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                },
+                "example": {
+                  "error": {
+                    "code": "not_found",
+                    "message": "Item \"does-not-exist\" not found."
+                  }
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/search": {
       "get": {
+        "operationId": "searchContent",
         "summary": "Search across projects, posts, and pages",
         "parameters": [
-          { "$ref": "#/components/parameters/q" },
+          {
+            "$ref": "#/components/parameters/q"
+          },
           {
             "name": "type",
             "in": "query",
-            "schema": { "type": "string", "enum": ["project", "post", "page"] },
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "post",
+                "page"
+              ]
+            },
             "description": "Optional content type filter"
           },
-          { "$ref": "#/components/parameters/year" },
-          { "$ref": "#/components/parameters/from" },
-          { "$ref": "#/components/parameters/to" },
-          { "$ref": "#/components/parameters/camera" },
-          { "$ref": "#/components/parameters/lens" },
-          { "$ref": "#/components/parameters/sort" },
-          { "$ref": "#/components/parameters/page" },
-          { "$ref": "#/components/parameters/limit" }
+          {
+            "$ref": "#/components/parameters/year"
+          },
+          {
+            "$ref": "#/components/parameters/from"
+          },
+          {
+            "$ref": "#/components/parameters/to"
+          },
+          {
+            "$ref": "#/components/parameters/camera"
+          },
+          {
+            "$ref": "#/components/parameters/lens"
+          },
+          {
+            "$ref": "#/components/parameters/sort"
+          },
+          {
+            "$ref": "#/components/parameters/page"
+          },
+          {
+            "$ref": "#/components/parameters/limit"
+          }
         ],
         "responses": {
-          "200": { "description": "Paginated search results" }
+          "200": {
+            "description": "Paginated search results",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginatedItemsResponse"
+                }
+              }
+            }
+          }
         }
       }
     },
     "/api/v1/openapi.json": {
       "get": {
+        "operationId": "getOpenApiSpec",
         "summary": "OpenAPI 3.1 specification",
         "responses": {
-          "200": { "description": "OpenAPI JSON document" }
+          "200": {
+            "description": "OpenAPI JSON document",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          }
         }
       }
     }
@@ -152,58 +861,752 @@
         "name": "slug",
         "in": "path",
         "required": true,
-        "schema": { "type": "string" }
+        "schema": {
+          "type": "string"
+        }
       },
       "page": {
         "name": "page",
         "in": "query",
-        "schema": { "type": "integer", "minimum": 1, "default": 1 }
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "default": 1
+        }
       },
       "limit": {
         "name": "limit",
         "in": "query",
-        "schema": { "type": "integer", "minimum": 1, "maximum": 100, "default": 20 }
+        "schema": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100,
+          "default": 20
+        }
       },
       "q": {
         "name": "q",
         "in": "query",
-        "schema": { "type": "string" },
+        "schema": {
+          "type": "string"
+        },
         "description": "Full-text search query (title, excerpt, body, camera, focal length)"
       },
       "year": {
         "name": "year",
         "in": "query",
-        "schema": { "type": "integer" },
+        "schema": {
+          "type": "integer"
+        },
         "description": "Filter by publication year (e.g. 2025)"
       },
       "from": {
         "name": "from",
         "in": "query",
-        "schema": { "type": "string" },
+        "schema": {
+          "type": "string"
+        },
         "description": "Inclusive start date (YYYY-MM-DD or ISO-8601)"
       },
       "to": {
         "name": "to",
         "in": "query",
-        "schema": { "type": "string" },
+        "schema": {
+          "type": "string"
+        },
         "description": "Inclusive end date (YYYY-MM-DD or ISO-8601)"
       },
       "camera": {
         "name": "camera",
         "in": "query",
-        "schema": { "type": "string" },
+        "schema": {
+          "type": "string"
+        },
         "description": "Case-insensitive substring match against EXIF camera"
       },
       "lens": {
         "name": "lens",
         "in": "query",
-        "schema": { "type": "string" },
+        "schema": {
+          "type": "string"
+        },
         "description": "Case-insensitive substring match against EXIF focal length or raw subtitle"
       },
       "sort": {
         "name": "sort",
         "in": "query",
-        "schema": { "type": "string", "enum": ["newest", "oldest", "title"], "default": "newest" }
+        "schema": {
+          "type": "string",
+          "enum": [
+            "newest",
+            "oldest",
+            "title"
+          ],
+          "default": "newest"
+        }
+      }
+    },
+    "schemas": {
+      "ContentType": {
+        "type": "string",
+        "enum": [
+          "project",
+          "post",
+          "page"
+        ]
+      },
+      "ApiCounts": {
+        "type": "object",
+        "required": [
+          "projects",
+          "posts",
+          "pages",
+          "excluded"
+        ],
+        "properties": {
+          "projects": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "posts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pages": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "excluded": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "ApiMeta": {
+        "type": "object",
+        "required": [
+          "api_version",
+          "generated_at"
+        ],
+        "properties": {
+          "api_version": {
+            "type": "string",
+            "example": "v1"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "SnapshotMeta": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "api_version",
+          "generated_at",
+          "counts"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "api_version": {
+            "type": "string",
+            "example": "v1"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ApiCounts"
+          }
+        }
+      },
+      "Pagination": {
+        "type": "object",
+        "required": [
+          "page",
+          "limit",
+          "total",
+          "total_pages",
+          "next",
+          "prev"
+        ],
+        "properties": {
+          "page": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "total": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "total_pages": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "next": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "prev": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ErrorDetail": {
+        "type": "object",
+        "required": [
+          "code",
+          "message"
+        ],
+        "properties": {
+          "code": {
+            "type": "string",
+            "example": "not_found"
+          },
+          "message": {
+            "type": "string"
+          }
+        }
+      },
+      "ErrorResponse": {
+        "type": "object",
+        "required": [
+          "error"
+        ],
+        "properties": {
+          "error": {
+            "$ref": "#/components/schemas/ErrorDetail"
+          }
+        }
+      },
+      "DiscoveryResponse": {
+        "type": "object",
+        "required": [
+          "name",
+          "version",
+          "endpoints",
+          "legacy_photos_feed"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "example": "H.K. Vision API"
+          },
+          "version": {
+            "type": "string",
+            "example": "v1"
+          },
+          "endpoints": {
+            "type": "object",
+            "required": [
+              "docs",
+              "health",
+              "site",
+              "projects",
+              "posts",
+              "pages",
+              "search",
+              "openapi"
+            ],
+            "properties": {
+              "docs": {
+                "type": "string"
+              },
+              "health": {
+                "type": "string"
+              },
+              "site": {
+                "type": "string"
+              },
+              "projects": {
+                "type": "string"
+              },
+              "posts": {
+                "type": "string"
+              },
+              "pages": {
+                "type": "string"
+              },
+              "search": {
+                "type": "string"
+              },
+              "openapi": {
+                "type": "string"
+              }
+            }
+          },
+          "legacy_photos_feed": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "HealthResponse": {
+        "type": "object",
+        "required": [
+          "status",
+          "api_version",
+          "schema_version",
+          "generated_at",
+          "counts"
+        ],
+        "properties": {
+          "status": {
+            "type": "string",
+            "example": "ok"
+          },
+          "api_version": {
+            "type": "string",
+            "example": "v1"
+          },
+          "schema_version": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "source_commit": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "counts": {
+            "$ref": "#/components/schemas/ApiCounts"
+          }
+        }
+      },
+      "NavigationItem": {
+        "type": "object",
+        "required": [
+          "title",
+          "url"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "SocialLink": {
+        "type": "object",
+        "required": [
+          "name",
+          "url"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "SiteInfo": {
+        "type": "object",
+        "required": [
+          "title",
+          "url",
+          "navigation",
+          "socials"
+        ],
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "tagline": {
+            "type": "string"
+          },
+          "favicon": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "navigation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NavigationItem"
+            }
+          },
+          "socials": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SocialLink"
+            }
+          },
+          "legacy_photos_feed": {
+            "type": "string",
+            "format": "uri"
+          }
+        }
+      },
+      "SiteResponse": {
+        "type": "object",
+        "required": [
+          "meta",
+          "site"
+        ],
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/SnapshotMeta"
+          },
+          "site": {
+            "$ref": "#/components/schemas/SiteInfo"
+          }
+        }
+      },
+      "ImageVariants": {
+        "type": "object",
+        "properties": {
+          "webp_800": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "webp_1600": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          }
+        }
+      },
+      "ExifInfo": {
+        "type": "object",
+        "properties": {
+          "raw": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "aperture": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "shutter_speed": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "focal_length": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "iso": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "camera": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "QuoteInfo": {
+        "type": "object",
+        "required": [
+          "raw",
+          "text",
+          "author"
+        ],
+        "properties": {
+          "raw": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "author": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      },
+      "ImageAsset": {
+        "type": "object",
+        "required": [
+          "url",
+          "path"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "path": {
+            "type": "string"
+          },
+          "alt": {
+            "type": "string"
+          },
+          "width": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "height": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "variants": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ImageVariants"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exif": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExifInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "Gallery": {
+        "type": "object",
+        "required": [
+          "columns",
+          "layout",
+          "images"
+        ],
+        "properties": {
+          "columns": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "layout": {
+            "type": "string",
+            "enum": [
+              "carousel",
+              "grid"
+            ]
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageAsset"
+            }
+          }
+        }
+      },
+      "ContentItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "slug",
+          "title",
+          "url",
+          "path",
+          "excerpt",
+          "body_markdown",
+          "body_markdown_clean",
+          "body_html",
+          "galleries",
+          "images"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "project:crimson-carpet"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          },
+          "slug": {
+            "type": "string",
+            "example": "crimson-carpet"
+          },
+          "title": {
+            "type": "string"
+          },
+          "subtitle": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "date": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "year": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "path": {
+            "type": "string"
+          },
+          "featured_image": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ImageAsset"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "exif": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExifInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuoteInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "excerpt": {
+            "type": "string"
+          },
+          "body_markdown": {
+            "type": "string"
+          },
+          "body_markdown_clean": {
+            "type": "string"
+          },
+          "body_html": {
+            "type": "string"
+          },
+          "galleries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Gallery"
+            }
+          },
+          "images": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ImageAsset"
+            }
+          }
+        }
+      },
+      "PaginatedItemsResponse": {
+        "type": "object",
+        "required": [
+          "meta",
+          "pagination",
+          "items"
+        ],
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/ApiMeta"
+          },
+          "pagination": {
+            "$ref": "#/components/schemas/Pagination"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentItem"
+            }
+          }
+        }
+      },
+      "ItemDetailResponse": {
+        "type": "object",
+        "required": [
+          "data"
+        ],
+        "properties": {
+          "data": {
+            "$ref": "#/components/schemas/ContentItem"
+          }
+        }
       }
     }
   }
