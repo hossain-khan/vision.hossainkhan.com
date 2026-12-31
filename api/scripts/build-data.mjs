@@ -352,6 +352,66 @@ function markdownToHtml(md) {
   return htmlBlocks.join('\n');
 }
 
+/**
+ * Extracts a structured quote from the Markdown body and returns both the
+ * parsed quote object and the Markdown body with that blockquote removed.
+ */
+function extractQuote(markdownBody) {
+  const lines = markdownBody.replace(/\r\n/g, '\n').split('\n');
+  const blocks = [];
+  let start = -1;
+
+  for (let i = 0; i < lines.length; i += 1) {
+    const isQuoteLine = /^\s*>/.test(lines[i]);
+    if (isQuoteLine && start === -1) {
+      start = i;
+    } else if (!isQuoteLine && start !== -1) {
+      blocks.push({ start, end: i });
+      start = -1;
+    }
+  }
+  if (start !== -1) {
+    blocks.push({ start, end: lines.length });
+  }
+
+  if (blocks.length === 0) {
+    return { quote: null, bodyWithoutQuote: markdownBody };
+  }
+
+  // Use the last blockquote block in the content (quotes appear at the end of posts/projects).
+  const target = blocks[blocks.length - 1];
+  const rawLines = lines.slice(target.start, target.end);
+  const raw = rawLines
+    .map((line) => line.replace(/^\s*>\s?/, '').trim())
+    .filter(Boolean)
+    .join(' ')
+    .trim();
+
+  if (!raw) {
+    return { quote: null, bodyWithoutQuote: markdownBody };
+  }
+
+  let text = raw;
+  let author = null;
+
+  const quotedMatch = raw.match(/^["“]([\s\S]+?)["”](?:\s*[-–—]\s*(.+))?$/);
+  if (quotedMatch) {
+    text = quotedMatch[1].trim();
+    author = quotedMatch[2] ? quotedMatch[2].trim() : null;
+  }
+
+  const remainingLines = [...lines.slice(0, target.start), ...lines.slice(target.end)];
+  const bodyWithoutQuote = remainingLines
+    .join('\n')
+    .replace(/\n{3,}/g, '\n\n')
+    .trim();
+
+  return {
+    quote: { raw, text, author },
+    bodyWithoutQuote,
+  };
+}
+
 function toPlainText(md) {
   return md
     .replace(/<[^>]+>/g, ' ')
@@ -429,6 +489,7 @@ function loadCollection(dirName, type, variantsMap) {
     const subtitle = data.subtitle ? String(data.subtitle).trim() : null;
     const exif = type === 'project' ? parseExif(subtitle) : null;
     const plainText = toPlainText(body);
+    const { quote, bodyWithoutQuote } = extractQuote(body);
     const title = data.title ? String(data.title).trim() : slug;
 
     const searchParts = [
@@ -455,8 +516,10 @@ function loadCollection(dirName, type, variantsMap) {
         ? buildImageAsset(data.featured_image, variantsMap, title)
         : null,
       exif,
+      quote,
       excerpt: makeExcerpt(data, plainText),
       body_markdown: body,
+      body_markdown_without_quote: bodyWithoutQuote,
       body_html: markdownToHtml(body),
       galleries: extractGalleries(body, variantsMap),
       images: extractBodyImages(body, variantsMap),

@@ -2,8 +2,8 @@
 
 Public read-only REST API for [vision.hossainkhan.com](https://vision.hossainkhan.com/) exposing:
 
-- Portfolio projects (`_projects/*.md`) with structured EXIF, galleries, and WebP variants
-- Blog posts (`_posts/*.md`) with `body_markdown`, `body_html`, plain-text `excerpt`, galleries, and images
+- Portfolio projects (`_projects/*.md`) with structured EXIF, extracted `quote`, galleries, and WebP variants
+- Blog posts (`_posts/*.md`) with `body_markdown`, `body_markdown_without_quote`, `body_html`, plain-text `excerpt`, extracted `quote`, galleries, and images
 - Static pages (`_pages/*.md`) and site metadata (`_data/settings.yml`)
 - Cross-collection search, filtering, sorting, and offset/page pagination
 
