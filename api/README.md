@@ -75,4 +75,4 @@ From the repo root you can also run `npm run build:api` and `npm run test:api`.
 
 ## How Automatic Updates Work
 
-Because `api/src/generated/content.json` is gitignored and built fresh on every deploy via `wrangler.toml`'s `[build] command = "npm run build"`, adding a new Markdown file to `_posts/` or `_projects/` and merging to `main` automatically exposes it in the API with no manual sync step.
+Because `api/src/generated/content.json` is gitignored and built fresh on every deploy by Cloudflare Workers Builds' `npm run build` step (and locally via `npm run dev` / `npm run deploy`), adding a new Markdown file to `_posts/` or `_projects/` and merging to `main` automatically exposes it in the API with no manual sync step.
