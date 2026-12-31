@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
 
 function req(path, headers = {}, method = 'GET') {
-  return new Request(`https://api.vision.hossainkhan.com${path}`, { method, headers });
+  return new Request(`https://vision-api.hossainkhan.com${path}`, { method, headers });
 }
 
 describe('H.K. Vision API v1', () => {

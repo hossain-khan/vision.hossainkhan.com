@@ -11,5 +11,5 @@ CACHE_STALE_WHILE_REVALIDATE = "86400"
 # After connecting this repository in Cloudflare Workers Builds,
 # optionally bind a custom domain in the Cloudflare dashboard or uncomment:
 # routes = [
-#   { pattern = "api.vision.hossainkhan.com", custom_domain = true }
+#   { pattern = "vision-api.hossainkhan.com", custom_domain = true }
 # ]
