@@ -1,14 +1,14 @@
 ---
-title: 'Be Green 🥗️'
-date: 2018-10-27 19:58:55
-featured_image: '/images/2018-10/IMG_20181027_155457-food-experiments-1500x900.jpg'
+title: 'In motion... 🌬️'
+date: 2018-10-21 12:58:55
+featured_image: '/images/2018-10/IMG_3007-harder-than-it-seems-ANIMATION-small.gif'
+api_exclude: true
 ---
 
-![Aperture Value: 1.7, Exposure Time: 1/60, FNumber: 1.8, Focal Length: 4.459, Focal Length In 35mm Film: 27, ISO Speed Ratings: 400](/images/2018-10/IMG_20181027_155457-food-experiments-1500x900.jpg)
+![Aperture Value: 5.375, Exposure Time: 1/200, FNumber: 6.3, Focal Length: 50](/images/2018-10/IMG_3010-harder-than-it-seems-1500x1000.jpg)
 
-## Live Green 🥒🍅🥬🥕
-Today we made some green, healthy food to treat ourselves. It turned out to be an amazing dish.
+## 🌬️ In motion...
+I was trying to capture some of the wild flower petals in motion. It did seem cool in front of the eye, but capturing it was not that easy.
+It's most likely that I did not have a good contrasting background and the focal plane was not right.
 
-If you are interested, we got this recipe from the book "[Beauty Food](https://www.amazon.ca/Beauty-Food-recipes-health-beauty/dp/1784725250/)"
-
-![](https://images-na.ssl-images-amazon.com/images/I/31lPogW51eL.jpg)
+Next time I should spend more time trying to get the perfect shot! Never give up! (Self-reminder 😊)
