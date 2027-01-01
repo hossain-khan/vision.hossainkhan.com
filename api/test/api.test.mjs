@@ -315,6 +315,10 @@ describe('H.K. Vision API v1', () => {
       assert.ok(html.includes('Content Browser'));
       assert.ok(html.includes('/api/v1/curation'));
       assert.ok(!/<script[^>]+src=["']https?:/i.test(html), 'Studio should have no external script dependencies');
+      const scriptMatch = html.match(/<script type="module">([\s\S]*?)<\/script>/);
+      assert.ok(scriptMatch, 'Studio should include inline module script');
+      // Parse client JS to catch escaped newline or syntax errors inside template literals.
+      new Function(scriptMatch[1]);
     }
 
     const curRes = await handleRequest(req('/api/v1/curation'));
