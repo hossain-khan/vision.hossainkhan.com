@@ -283,6 +283,18 @@ test.describe('Accessibility baseline', () => {
     await expect(page.locator('a.skip-link[href="#main-content"]')).toHaveCount(1);
     await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', /https:\/\/vision\.hossainkhan\.com\//);
     await expect(page.locator('meta[property="og:url"]')).toHaveCount(1);
+    await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', /favicon\.svg$/);
+    await expect(page.locator('link[rel="apple-touch-icon"]')).toHaveAttribute('href', /apple-touch-icon\.png$/);
+    await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', /site\.webmanifest$/);
+    await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+
+    // Project pages without front-matter description get an auto-generated meta description
+    await page.goto('/project/crimson-carpet', { waitUntil: 'load' });
+    const projDesc = await page.locator('meta[name="description"]').getAttribute('content');
+    expect(projDesc?.trim().length).toBeGreaterThan(20);
+    await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+    await page.goto('/', { waitUntil: 'load' });
 
     // Mobile menu toggle is a semantic <button> with aria-expanded
     await page.setViewportSize({ width: 390, height: 844 });
