@@ -288,6 +288,13 @@ describe('H.K. Vision API v1', () => {
     assert.equal(siteBody.site.featured.slug, activeSlug);
     assert.equal(siteBody.site.featured.type, homeBody.featured.item.type);
     assert.equal(siteBody.site.featured.eyebrow, homeBody.featured.eyebrow);
+    const socialNames = siteBody.site.socials.map((s) => s.name);
+    for (const excluded of ['couch', 'pen-nib', 'connectdevelop']) {
+      assert.ok(!socialNames.includes(excluded), `Expected "${excluded}" to be excluded from API socials`);
+    }
+    assert.ok(socialNames.includes('facebook'));
+    assert.ok(socialNames.includes('instagram'));
+    assert.ok(socialNames.includes('google-play'));
   });
 });
 
