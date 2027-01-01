@@ -14,29 +14,155 @@
 
 	- - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -->
 
+	{% assign site_title = site.data.settings.basic_settings.site_title %}
+	{% if page.url == "/" %}
+		{% assign page_title = site_title | append: " – " | append: page.title %}
+	{% else %}
+		{% assign page_title = page.title | append: " – " | append: site_title %}
+	{% endif %}
+	{% assign canonical_url = page.url | replace: 'index.html', '' | absolute_url %}
+	{% assign raw_desc = page.description | default: '' | strip_html | strip_newlines | normalize_whitespace %}
+	{% if raw_desc == '' and content != blank %}
+		{% assign raw_desc = content | strip_html | strip_newlines | normalize_whitespace %}
+	{% endif %}
+	{% if raw_desc == '' %}
+		{% assign raw_desc = "Hossain Khan's personal photography portfolio featuring macro, landscape, travel, and candid shots." %}
+	{% endif %}
+	{% assign meta_description = raw_desc | truncate: 160 %}
+	{% assign og_image_path = page.featured_image | default: '/images/social.jpg' %}
+	{% assign og_image_url = og_image_path | absolute_url %}
+	{% assign is_article = false %}
+	{% if page.collection == 'posts' or page.collection == 'projects' %}
+		{% assign is_article = true %}
+	{% endif %}
 
 	<meta charset="utf-8">
-	<meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="color-scheme" content="light dark">
+	<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+	<meta name="theme-color" content="#0e0f11" media="(prefers-color-scheme: dark)">
+	{% if page.noindex %}
+	<meta name="robots" content="noindex, follow">
+	{% endif %}
+
+	<!-- Favicons & Web App Manifest -->
+	<link rel="icon" href="{{ '/images/favicon.ico' | relative_url }}" sizes="48x48">
+	<link rel="icon" href="{{ site.data.settings.basic_settings.favicon_image | relative_url }}" type="image/svg+xml">
+	<link rel="icon" href="{{ '/images/favicon/favicon-32x32.png' | relative_url }}" type="image/png" sizes="32x32">
+	<link rel="icon" href="{{ '/images/favicon/favicon-16x16.png' | relative_url }}" type="image/png" sizes="16x16">
+	<link rel="apple-touch-icon" href="{{ '/images/favicon/apple-touch-icon.png' | relative_url }}" sizes="180x180">
+	<link rel="manifest" href="{{ '/site.webmanifest' | relative_url }}">
 
 	<!-- Page Info -->
-	<link rel="shortcut icon" href="{{ site.data.settings.basic_settings.favicon_image | relative_url }}">
-	<link rel="canonical" href="{{ page.url | replace: 'index.html', '' | absolute_url }}">
-	<title>{% if page.url == "/" %}{{ site.data.settings.basic_settings.site_title }} – {{ page.title }}{% else %}{{ page.title }} – {{ site.data.settings.basic_settings.site_title }}{% endif %}</title>
-	<meta name="description" content="{{ page.description | strip_html | xml_escape }}">
+	<link rel="canonical" href="{{ canonical_url }}">
+	<title>{{ page_title | escape }}</title>
+	<meta name="description" content="{{ meta_description | xml_escape }}">
+	<meta name="author" content="Hossain Khan">
+
+	<!-- OpenGraph -->
+	<meta property="og:locale" content="en_US">
+	<meta property="og:type" content="{% if is_article %}article{% else %}website{% endif %}">
+	<meta property="og:url" content="{{ canonical_url }}">
+	<meta property="og:site_name" content="{{ site_title | xml_escape }}">
+	<meta property="og:title" content="{{ page_title | xml_escape }}">
+	<meta property="og:description" content="{{ meta_description | xml_escape }}">
+	<meta property="og:image" content="{{ og_image_url }}">
+	<meta property="og:image:alt" content="{{ page.title | xml_escape }}">
+	{% if is_article and page.date %}
+	<meta property="article:published_time" content="{{ page.date | date_to_xmlschema }}">
+	<meta property="article:author" content="Hossain Khan">
+	{% endif %}
 
 	<!-- Twitter Card -->
 	<meta name="twitter:card" content="summary_large_image">
-	<meta name="twitter:title" content="{% if page.url == "/" %}{{ site.data.settings.basic_settings.site_title }} – {{ page.title }}{% else %}{{ page.title }} – {{ site.data.settings.basic_settings.site_title }}{% endif %}">
-	<meta name="twitter:description" content="{{ page.description | strip_html | xml_escape }}">
-	<meta name="twitter:image:src" content="{{ page.featured_image | absolute_url }}">
+	<meta name="twitter:title" content="{{ page_title | xml_escape }}">
+	<meta name="twitter:description" content="{{ meta_description | xml_escape }}">
+	<meta name="twitter:image" content="{{ og_image_url }}">
+	<meta name="twitter:image:alt" content="{{ page.title | xml_escape }}">
 
-	<!-- Facebook OpenGraph -->
-	<meta property="og:type" content="{% if page.url == '/' %}website{% else %}article{% endif %}" />
-	<meta property="og:url" content="{{ page.url | replace: 'index.html', '' | absolute_url }}" />
-	<meta property="og:site_name" content="{{ site.data.settings.basic_settings.site_title }}" />
-	<meta property="og:title" content="{% if page.url == "/" %}{{ site.data.settings.basic_settings.site_title }} – {{ page.title }}{% else %}{{ page.title }} – {{ site.data.settings.basic_settings.site_title }}{% endif %}" />
-	<meta property="og:description" content="{{ page.description | strip_html | xml_escape }}" />
-	<meta property="og:image" content="{{ page.featured_image | absolute_url }}" />
+	<!-- Structured Data (JSON-LD) -->
+	{% if page.url == "/" %}
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@graph": [
+			{
+				"@type": "WebSite",
+				"@id": "{{ '/' | absolute_url }}#website",
+				"url": "{{ '/' | absolute_url }}",
+				"name": {{ site_title | jsonify }},
+				"description": {{ meta_description | jsonify }},
+				"publisher": { "@id": "{{ '/' | absolute_url }}#person" }
+			},
+			{
+				"@type": "Person",
+				"@id": "{{ '/' | absolute_url }}#person",
+				"name": "Hossain Khan",
+				"url": "{{ '/about' | absolute_url }}",
+				"sameAs": [
+					{% assign social_links = "" %}
+					{% for setting in site.data.settings.social_settings %}
+						{% if setting[0] contains '_url' and setting[1] != blank %}
+							{% if social_links != "" %},{% endif %}
+							{{ setting[1] | jsonify }}
+							{% assign social_links = social_links | append: "1" %}
+						{% endif %}
+					{% endfor %}
+				]
+			}
+		]
+	}
+	</script>
+	{% elsif page.collection == 'posts' %}
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "BlogPosting",
+		"headline": {{ page.title | jsonify }},
+		"description": {{ meta_description | jsonify }},
+		"image": {{ og_image_url | jsonify }},
+		"datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+		"author": {
+			"@type": "Person",
+			"name": "Hossain Khan",
+			"url": "{{ '/about' | absolute_url }}"
+		},
+		"publisher": {
+			"@type": "Organization",
+			"name": {{ site_title | jsonify }},
+			"logo": {
+				"@type": "ImageObject",
+				"url": "{{ '/images/hk_vision_app_site_logo.png' | absolute_url }}"
+			}
+		},
+		"mainEntityOfPage": {
+			"@type": "WebPage",
+			"@id": {{ canonical_url | jsonify }}
+		}
+	}
+	</script>
+	{% elsif page.collection == 'projects' %}
+	<script type="application/ld+json">
+	{
+		"@context": "https://schema.org",
+		"@type": "Photograph",
+		"name": {{ page.title | jsonify }},
+		"description": {{ meta_description | jsonify }},
+		"image": {{ og_image_url | jsonify }},
+		{% if page.date %}"dateCreated": {{ page.date | date_to_xmlschema | jsonify }},{% endif %}
+		{% if page.subtitle %}"exifData": {{ page.subtitle | jsonify }},{% endif %}
+		"author": {
+			"@type": "Person",
+			"name": "Hossain Khan",
+			"url": "{{ '/about' | absolute_url }}"
+		},
+		"mainEntityOfPage": {
+			"@type": "WebPage",
+			"@id": {{ canonical_url | jsonify }}
+		}
+	}
+	</script>
+	{% endif %}
 
 	{% if site.data.settings.font_settings.font_embed %}
 	<!-- Font Embed Code -->
@@ -44,8 +170,6 @@
 	{% endif %}
 
 	<!-- Styles -->
-	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<meta name="color-scheme" content="light dark">
 	<link rel="stylesheet" href="{{ '/css/style.css' | relative_url }}">
 	<link rel="stylesheet" href="{{ '/css/style-dark.css' | relative_url }}">
 
@@ -76,7 +200,7 @@
 
 	<main id="main-content" class="page">
 
-		<div class="page__content" data-page-title="{% if page.url == "/" %}{{ site.data.settings.basic_settings.site_title }} – {{ page.title }}{% else %}{{ page.title }} – {{ site.data.settings.basic_settings.site_title }}{% endif %}">
+		<div class="page__content" data-page-title="{{ page_title | xml_escape }}">
 
 			{{ content }}
 
