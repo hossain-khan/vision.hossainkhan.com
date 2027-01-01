@@ -1224,6 +1224,74 @@
         }
       }
     },
+    "/api/v1/feed.xml": {
+      "get": {
+        "operationId": "getRssFeed",
+        "summary": "RSS 2.0 feed of featured photography (or posts/all)",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "post",
+                "all"
+              ],
+              "default": "project"
+            },
+            "description": "Collection to include in the feed (default: featured projects)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "RSS 2.0 XML feed with image enclosures and media:content tags",
+            "content": {
+              "application/rss+xml": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/feed.json": {
+      "get": {
+        "operationId": "getJsonFeed",
+        "summary": "JSON Feed 1.1 of featured photography with full-res image attachments & EXIF",
+        "parameters": [
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "project",
+                "post",
+                "all"
+              ],
+              "default": "project"
+            },
+            "description": "Collection to include in the feed (default: featured projects)."
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "JSON Feed 1.1 document",
+            "content": {
+              "application/feed+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JsonFeedResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/openapi.json": {
       "get": {
         "operationId": "getOpenApiSpec",
@@ -1525,7 +1593,9 @@
               "openapi",
               "home",
               "studio",
-              "curation"
+              "curation",
+              "feed_xml",
+              "feed_json"
             ],
             "properties": {
               "docs": {
@@ -1563,6 +1633,14 @@
               "curation": {
                 "type": "string",
                 "example": "/api/v1/curation"
+              },
+              "feed_xml": {
+                "type": "string",
+                "example": "/api/v1/feed.xml"
+              },
+              "feed_json": {
+                "type": "string",
+                "example": "/api/v1/feed.json"
               }
             }
           },
@@ -2310,6 +2388,190 @@
           },
           "resolved": {
             "$ref": "#/components/schemas/CurationResolved"
+          }
+        }
+      },
+      "JsonFeedAttachment": {
+        "type": "object",
+        "required": [
+          "url",
+          "mime_type"
+        ],
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "mime_type": {
+            "type": "string",
+            "example": "image/jpeg"
+          },
+          "title": {
+            "type": "string"
+          }
+        }
+      },
+      "JsonFeedExtension": {
+        "type": "object",
+        "required": [
+          "id",
+          "type",
+          "slug"
+        ],
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "exif": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ExifInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "quote": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/QuoteInfo"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "JsonFeedItem": {
+        "type": "object",
+        "required": [
+          "id",
+          "url",
+          "title",
+          "summary",
+          "content_html",
+          "attachments",
+          "tags",
+          "_hk_vision"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uri"
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "title": {
+            "type": "string"
+          },
+          "summary": {
+            "type": "string"
+          },
+          "content_html": {
+            "type": "string"
+          },
+          "date_published": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time"
+          },
+          "image": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "uri"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonFeedAttachment"
+            }
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "_hk_vision": {
+            "$ref": "#/components/schemas/JsonFeedExtension"
+          }
+        }
+      },
+      "JsonFeedResponse": {
+        "type": "object",
+        "required": [
+          "version",
+          "title",
+          "home_page_url",
+          "feed_url",
+          "description",
+          "items"
+        ],
+        "properties": {
+          "version": {
+            "type": "string",
+            "example": "https://jsonfeed.org/version/1.1"
+          },
+          "title": {
+            "type": "string"
+          },
+          "home_page_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "feed_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "description": {
+            "type": "string"
+          },
+          "icon": {
+            "type": "string",
+            "format": "uri"
+          },
+          "favicon": {
+            "type": "string",
+            "format": "uri"
+          },
+          "language": {
+            "type": "string",
+            "example": "en-US"
+          },
+          "authors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "url": {
+                  "type": "string",
+                  "format": "uri"
+                }
+              }
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/JsonFeedItem"
+            }
           }
         }
       }

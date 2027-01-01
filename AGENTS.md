@@ -7,6 +7,7 @@ Personal photography portfolio and blog using **Jekyll 3.10.0** (customized Duet
 - **API:** https://vision-api.hossainkhan.com/api/v1
 - **Interactive API Docs (Scalar):** https://vision-api.hossainkhan.com/docs
 - **Curator Portal (Studio):** https://vision-api.hossainkhan.com/studio
+- **Feeds (no auth):** https://vision-api.hossainkhan.com/api/v1/feed.xml (RSS 2.0) & https://vision-api.hossainkhan.com/api/v1/feed.json (JSON Feed 1.1)
 - **OpenAPI 3.1 Spec:** https://vision-api.hossainkhan.com/api/v1/openapi.json
 - **Legacy JSON Feed:** https://vision.hossainkhan.com/photos.json (kept for backward compatibility)
 
@@ -82,13 +83,14 @@ ajv validate -s photos-schema.json -d photos.json
 **API Directory (`api/` — Cloudflare Workers):**
 - `api/wrangler.toml` — Worker name `vision-hossainkhan-com-api-server`; `SITE_URL` MUST stay `https://vision.hossainkhan.com` (used to build absolute site/image URLs)
 - `api/package.json` / `api/package-lock.json` — Zero runtime deps; **`package-lock.json` MUST remain committed** because Cloudflare Workers Builds runs `npm clean-install`
-- `api/src/index.js` — Worker router for `/api/v1/{health,site,home,curation,projects,posts,pages,search,openapi.json}` + Studio portal (`/studio`, `/curator`) + Scalar docs (`/docs`, `/api/v1/docs`); supports `?page=`, `?limit=`, `?q=`, `?year=`, `?from=`, `?to=`, `?camera=`, `?lens=`, `?sort=`, `?type=`, CORS `*`, `Cache-Control` (`max-age=300`), and weak `ETag`/`304`
+- `api/src/index.js` — Worker router for `/api/v1/{health,site,home,curation,projects,posts,pages,search,feed.xml,feed.json,openapi.json}` + Studio portal (`/studio`, `/curator`) + Scalar docs (`/docs`, `/api/v1/docs`) + root feed aliases (`/feed.xml`, `/feed.json`); supports `?page=`, `?limit=`, `?q=`, `?year=`, `?from=`, `?to=`, `?camera=`, `?lens=`, `?sort=`, `?type=`, CORS `*`, `Cache-Control` (`max-age=300`), and weak `ETag`/`304`
+- `api/src/feeds.js` — Zero-dependency RSS 2.0 and JSON Feed 1.1 generators (`?type=project|post|all`, default `project`), exposing full-res original JPEG enclosures/attachments preserving EXIF
 - `api/src/studio.js` — Zero-dependency read-only Curator Portal HTML/CSS/JS (curation builder, focal-point picker, 7-day UTC rotation preview, content browser with 1-click slug/ID/`photos.json` copy, front-matter generator)
 - `api/src/curation.js` — Request-time resolver for `_data/curation.json` (`pinned`, `daily_rotation` by UTC day of year, `newest` default); powers `GET /api/v1/home` (`featured`, `virtual_rooms`, top 6 `recent_posts`), `site.featured`, and `is_featured` on project items
 - `api/scripts/build-data.mjs` — Exports `_projects/`, `_posts/`, `_pages/`, `_data/settings.yml`, `_data/curation.json`, and `_data/image_variants.json` to gitignored `api/src/generated/content.json`. Skips dotfiles (`.*`), underscore files (`_*`), files without YAML front matter, and items with `api_exclude: true` or `published: false`. Extracts `quote` (`{ raw, text, author }`), `body_markdown_clean` (no quote or gallery HTML), `galleries`, and `images`.
 - `api/scripts/exif.mjs` — Zero-dependency pure Node.js JPEG APP1 EXIF reader; populates `exif` on `featured_image`, `images[]`, `galleries[].images[]`, blog posts, and fills missing fields (e.g. `iso`) on projects.
 - `api/schemas/content-snapshot.schema.json` & `api/schemas/validate.mjs` — Snapshot contract & zero-dependency validator
-- `api/openapi.json` — Full OpenAPI 3.1 spec (29 component schemas + live examples); `/api/v1/openapi.json` dynamically sets `servers[0].url` to the request origin
+- `api/openapi.json` — Full OpenAPI 3.1 spec (33 component schemas + live examples); `/api/v1/openapi.json` dynamically sets `servers[0].url` to the request origin
 - `api/test/api.test.mjs` — Built-in `node:test` suite including an **automated OpenAPI drift check** verifying `$ref`s, discovery routes, and payload keys match `openapi.json`
 
 ## CI/CD — 8 GitHub Actions (run on push/PR to `main`)

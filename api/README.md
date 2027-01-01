@@ -27,6 +27,8 @@ The existing `photos.json` feed remains untouched for backward compatibility.
 | `GET` | `/api/v1/pages` | Paginated static pages |
 | `GET` | `/api/v1/pages/:slug` | Single page detail |
 | `GET` | `/api/v1/search` | Search across projects, posts, and pages |
+| `GET` | `/feed.xml` or `/api/v1/feed.xml` | Standard RSS 2.0 feed with full-res JPEG `<enclosure>` / `<media:content>` (`?type=project\|post\|all`, default `project`) |
+| `GET` | `/feed.json` or `/api/v1/feed.json` | Standard JSON Feed 1.1 with downloadable `attachments[]` and `_hk_vision` EXIF/quote metadata (`?type=project\|post\|all`, default `project`) |
 | `GET` | `/api/v1/openapi.json` | OpenAPI 3.1 specification |
 
 ### Query Parameters (list & search endpoints)
@@ -84,6 +86,38 @@ The active hero exhibition and Virtual Rooms shelf are controlled by [`_data/cur
 
 - **`is_featured` on `/api/v1/projects`**: reflects whether each project matches the **active resolved `featured` item** (evaluated at request time so `daily_rotation` stays accurate on the current UTC date).
 - **`site.featured` on `/api/v1/site`**: lightweight `{ id, slug, type, eyebrow }` pointer for clients that only fetch `/api/v1/site`.
+
+## Subscribing via RSS, JSON Feed, or Immich
+
+Both public feeds require **no API key or token** and automatically honor `api_exclude: true`:
+
+- **RSS 2.0:** `https://vision-api.hossainkhan.com/api/v1/feed.xml` (supports `?type=project`, `?type=post`, or `?type=all`)
+- **JSON Feed 1.1:** `https://vision-api.hossainkhan.com/api/v1/feed.json` (includes full-res `attachments[]` preserving original JPEG EXIF)
+
+### Syncing Into a Personal Immich Instance
+Immich does not natively subscribe to external RSS/JSON URLs, so subscribers can run a small scheduled script (e.g. daily cron) that downloads new JPEGs from `feed.json` into a folder mounted as an Immich **External Library** (EXIF is preserved automatically, and no Immich API key is needed):
+
+```python
+#!/usr/bin/env python3
+import json, os, urllib.request
+
+FEED_URL = "https://vision-api.hossainkhan.com/api/v1/feed.json"
+OUT_DIR = "/path/to/immich-external-library/hk-vision"
+os.makedirs(OUT_DIR, exist_ok=True)
+
+req = urllib.request.Request(FEED_URL, headers={"User-Agent": "hk-vision-immich-sync/1.0"})
+feed = json.load(urllib.request.urlopen(req, timeout=20))
+
+for item in feed["items"]:
+    for att in item.get("attachments", []):
+        name = os.path.basename(att["url"].split("?")[0])
+        dest = os.path.join(OUT_DIR, name)
+        if not os.path.exists(dest):
+            img_req = urllib.request.Request(att["url"], headers={"User-Agent": "hk-vision-immich-sync/1.0"})
+            with urllib.request.urlopen(img_req, timeout=30) as r, open(dest, "wb") as f:
+                f.write(r.read())
+            print("Saved:", name)
+```
 
 ## Excluding Content from the Public API
 
