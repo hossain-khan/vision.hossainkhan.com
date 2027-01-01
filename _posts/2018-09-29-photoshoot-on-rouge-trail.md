@@ -3,6 +3,7 @@ title: 'Photo shoot on rouge trail 🌳'
 subtitle: 'f: 1.8, t: 1/4000s, l: 50mm, Canon 6D'
 date: 2018-09-29 14:04:12
 featured_image: '/images/front-page/IMG_20180929_1617-ovi-portrait-shot-rouge-park-1600x1100.jpg'
+api_exclude: true
 ---
 
 ![Exposure Time: 1/4000, FNumber: 1.8, Focal Length: 50](/images/front-page/IMG_20180929_1617-ovi-portrait-shot-rouge-park-1600x1100.jpg)

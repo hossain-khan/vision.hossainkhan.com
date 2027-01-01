@@ -3,6 +3,7 @@ title: 'A walk on the trail 🌲'
 subtitle: 'f: 4.0, t: 1/40s, l: 50mm, Canon 6D'
 date: 2018-09-07 13:28:46
 featured_image: '/images/front-page/IMG_20180826_8789-portrait-at-rumbellow-trail-1600x1100.jpg'
+api_exclude: true
 ---
 
 ![](/images/front-page/IMG_20180826_8789-portrait-at-rumbellow-trail-1600x1100.jpg)
