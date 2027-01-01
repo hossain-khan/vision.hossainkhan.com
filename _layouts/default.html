@@ -22,8 +22,14 @@
 	{% endif %}
 	{% assign canonical_url = page.url | replace: 'index.html', '' | absolute_url %}
 	{% assign raw_desc = page.description | default: '' | strip_html | strip_newlines | normalize_whitespace %}
-	{% if raw_desc == '' and content != blank %}
-		{% assign raw_desc = content | strip_html | strip_newlines | normalize_whitespace %}
+	{% if raw_desc == '' and page.content != blank %}
+		{% assign raw_desc = page.content | strip_html | strip_newlines | normalize_whitespace %}
+		{% if page.title != blank %}
+			{% assign desc_trimmed = raw_desc | remove_first: page.title | strip %}
+			{% if desc_trimmed != '' %}
+				{% assign raw_desc = desc_trimmed %}
+			{% endif %}
+		{% endif %}
 	{% endif %}
 	{% if raw_desc == '' %}
 		{% assign raw_desc = "Hossain Khan's personal photography portfolio featuring macro, landscape, travel, and candid shots." %}
@@ -102,9 +108,10 @@
 				"sameAs": [
 					{% assign social_links = "" %}
 					{% for setting in site.data.settings.social_settings %}
-						{% if setting[0] contains '_url' and setting[1] != blank %}
+						{% assign social_val = setting[1] | default: "" | strip %}
+						{% if setting[0] contains '_url' and social_val != "" %}
 							{% if social_links != "" %},{% endif %}
-							{{ setting[1] | jsonify }}
+							{{ social_val | jsonify }}
 							{% assign social_links = social_links | append: "1" %}
 						{% endif %}
 					{% endfor %}

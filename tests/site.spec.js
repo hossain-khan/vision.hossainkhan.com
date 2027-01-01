@@ -288,11 +288,16 @@ test.describe('Accessibility baseline', () => {
     await expect(page.locator('link[rel="manifest"]')).toHaveAttribute('href', /site\.webmanifest$/);
     await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(1);
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
+    const homeLd = JSON.parse(await page.locator('script[type="application/ld+json"]').textContent());
+    const sameAs = homeLd['@graph'].find((n) => n['@type'] === 'Person').sameAs;
+    expect(sameAs.length).toBeGreaterThan(0);
+    expect(sameAs.every((u) => typeof u === 'string' && u.startsWith('https://'))).toBe(true);
 
     // Project pages without front-matter description get an auto-generated meta description
     await page.goto('/project/crimson-carpet', { waitUntil: 'load' });
     const projDesc = await page.locator('meta[name="description"]').getAttribute('content');
     expect(projDesc?.trim().length).toBeGreaterThan(20);
+    expect(projDesc).not.toMatch(/f:\s*1\.68/);
     await expect(page.locator('script[type="application/ld+json"]')).toHaveCount(1);
     await page.goto('/', { waitUntil: 'load' });
 
