@@ -32,12 +32,32 @@ function stripLeadingTitle(text, title) {
 
 function buildContentHtml(item) {
   let html = String(item.body_html || '').trim();
-  // Remove a leading heading that merely repeats the item title.
-  const headingMatch = html.match(/^\s*(<p><img\b[^>]*><\/p>\s*)?<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>\s*/i);
-  if (headingMatch) {
-    const headingText = headingMatch[2].replace(/<[^>]+>/g, '').trim();
-    if (headingText && item.title && headingText === item.title.trim()) {
-      html = (headingMatch[1] || '') + html.slice(headingMatch[0].length);
+  const title = String(item.title || '').trim();
+  // Remove a leading heading (optionally preceded by the hero image paragraph)
+  // that merely repeats the item title.
+  if (title) {
+    let prefix = '';
+    if (html.startsWith('<p><img ')) {
+      const endP = html.indexOf('></p>');
+      if (endP !== -1) {
+        prefix = html.slice(0, endP + 5);
+      }
+    }
+    const rest = html.slice(prefix.length).trimStart();
+    for (const tag of ['h1', 'h2', 'h3']) {
+      const open = `<${tag}>`;
+      const close = `</${tag}>`;
+      if (rest.startsWith(open)) {
+        const closeIdx = rest.indexOf(close);
+        if (closeIdx !== -1) {
+          const inner = rest.slice(open.length, closeIdx).trim();
+          if (inner === title || inner === escapeXml(title)) {
+            const after = rest.slice(closeIdx + close.length).trimStart();
+            html = prefix ? `${prefix}\n${after}` : after;
+          }
+          break;
+        }
+      }
     }
   }
   if (item.exif?.raw) {
