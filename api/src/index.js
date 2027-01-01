@@ -8,6 +8,7 @@ import snapshot from './generated/content.json' with { type: 'json' };
 import openapi from '../openapi.json' with { type: 'json' };
 import { resolveCuration } from './curation.js';
 import { renderStudioHtml } from './studio.js';
+import { buildJsonFeed, buildRssXml } from './feeds.js';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -44,14 +45,14 @@ function buildEtag(body, activeSnapshot = snapshot) {
   return `W/"${commit}-${tag}"`;
 }
 
-function jsonResponse(data, request, env = {}, status = 200, activeSnapshot = snapshot) {
+function jsonResponse(data, request, env = {}, status = 200, activeSnapshot = snapshot, contentType = 'application/json; charset=utf-8') {
   const maxAge = Number(env.CACHE_MAX_AGE ?? 300);
   const swr = Number(env.CACHE_STALE_WHILE_REVALIDATE ?? 86400);
   const body = JSON.stringify(data);
   const etag = buildEtag(body, activeSnapshot);
 
   const headers = {
-    'Content-Type': 'application/json; charset=utf-8',
+    'Content-Type': contentType,
     'Cache-Control':
       status === 200 ? `public, max-age=${maxAge}, stale-while-revalidate=${swr}` : 'no-store',
     ETag: etag,
@@ -64,6 +65,26 @@ function jsonResponse(data, request, env = {}, status = 200, activeSnapshot = sn
   }
 
   return new Response(request.method === 'HEAD' ? null : body, { status, headers });
+}
+
+function xmlResponse(xml, request, env = {}, activeSnapshot = snapshot) {
+  const maxAge = Number(env.CACHE_MAX_AGE ?? 300);
+  const swr = Number(env.CACHE_STALE_WHILE_REVALIDATE ?? 86400);
+  const etag = buildEtag(xml, activeSnapshot);
+
+  const headers = {
+    'Content-Type': 'application/rss+xml; charset=utf-8',
+    'Cache-Control': `public, max-age=${maxAge}, stale-while-revalidate=${swr}`,
+    ETag: etag,
+    'X-API-Version': activeSnapshot.meta?.api_version || 'v1',
+    ...CORS_HEADERS,
+  };
+
+  if (request.headers.get('If-None-Match') === etag) {
+    return new Response(null, { status: 304, headers });
+  }
+
+  return new Response(request.method === 'HEAD' ? null : xml, { status: 200, headers });
 }
 
 function errorResponse(status, code, message, request, env) {
@@ -253,6 +274,8 @@ export function handleRequest(request, env = {}, activeSnapshot = snapshot, now 
           posts: '/api/v1/posts',
           pages: '/api/v1/pages',
           search: '/api/v1/search',
+          feed_xml: '/api/v1/feed.xml',
+          feed_json: '/api/v1/feed.json',
           openapi: '/api/v1/openapi.json',
         },
         legacy_photos_feed: activeSnapshot.site.legacy_photos_feed,
@@ -354,6 +377,16 @@ export function handleRequest(request, env = {}, activeSnapshot = snapshot, now 
       200,
       activeSnapshot
     );
+  }
+
+  if (pathname === '/api/v1/feed.xml' || pathname === '/feed.xml') {
+    const xml = buildRssXml(activeSnapshot, url.origin, url.searchParams.get('type'));
+    return xmlResponse(xml, request, env, activeSnapshot);
+  }
+
+  if (pathname === '/api/v1/feed.json' || pathname === '/feed.json') {
+    const feed = buildJsonFeed(activeSnapshot, url.origin, url.searchParams.get('type'));
+    return jsonResponse(feed, request, env, 200, activeSnapshot, 'application/feed+json; charset=utf-8');
   }
 
   if (pathname === '/studio' || pathname === '/curator') {

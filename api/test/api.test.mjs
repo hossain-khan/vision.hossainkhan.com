@@ -215,6 +215,17 @@ describe('H.K. Vision API v1', () => {
     assertKeysDocumented(curRes.curation, 'CurationConfig', 'curation.curation');
     assertKeysDocumented(curRes.resolved, 'CurationResolved', 'curation.resolved');
 
+    // Verify JSON Feed 1.1 & nested models
+    const feedJson = await (await handleRequest(req('/api/v1/feed.json'))).json();
+    assertKeysDocumented(feedJson, 'JsonFeedResponse', 'feed.json');
+    if (feedJson.items[0]) {
+      assertKeysDocumented(feedJson.items[0], 'JsonFeedItem', 'feed.json.items[0]');
+      assertKeysDocumented(feedJson.items[0]._hk_vision, 'JsonFeedExtension', 'feed.json.items[0]._hk_vision');
+      if (feedJson.items[0].attachments[0]) {
+        assertKeysDocumented(feedJson.items[0].attachments[0], 'JsonFeedAttachment', 'feed.json.items[0].attachments[0]');
+      }
+    }
+
     // Verify paginated project response & nested models
     const projects = await (await handleRequest(req('/api/v1/projects?limit=1'))).json();
     assertKeysDocumented(projects, 'PaginatedItemsResponse', 'projects');
@@ -329,6 +340,58 @@ describe('H.K. Vision API v1', () => {
     assert.ok(Array.isArray(body.curation?.virtual_rooms));
     assert.ok(body.resolved?.featured_slug);
     assert.ok(Array.isArray(body.resolved?.virtual_rooms_slugs));
+  });
+
+  it('serves RSS 2.0 (/api/v1/feed.xml) and JSON Feed 1.1 (/api/v1/feed.json) honoring exclusions', async () => {
+    const excludedSlugs = ['harder-than-it-seems', 'portrait-at-rumbellow-trail', 'photoshoot-on-rouge-trail'];
+
+    // RSS 2.0
+    for (const path of ['/api/v1/feed.xml', '/feed.xml']) {
+      const res = await handleRequest(req(path));
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get('content-type') || '', /application\/rss\+xml/);
+      assert.equal(res.headers.get('access-control-allow-origin'), '*');
+      const etag = res.headers.get('etag');
+      assert.ok(etag);
+      assert.equal((await handleRequest(req(path, { 'If-None-Match': etag }))).status, 304);
+      const xml = await res.text();
+      assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
+      assert.ok(xml.includes('<rss version="2.0"'));
+      assert.ok(xml.includes('<enclosure url="https://vision.hossainkhan.com/images/'));
+      assert.ok(xml.includes('<media:content url="https://vision.hossainkhan.com/images/'));
+      assert.ok(xml.includes('/project/take-the-windy-road'));
+    }
+
+    const rssAll = await (await handleRequest(req('/api/v1/feed.xml?type=all'))).text();
+    assert.ok(rssAll.includes('/blog/beacon-of-hope'));
+    for (const slug of excludedSlugs) {
+      assert.ok(!rssAll.includes(`/blog/${slug}`), `Excluded post "${slug}" leaked into RSS feed`);
+    }
+
+    // JSON Feed 1.1
+    for (const path of ['/api/v1/feed.json', '/feed.json']) {
+      const res = await handleRequest(req(path));
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get('content-type') || '', /application\/feed\+json/);
+      const etag = res.headers.get('etag');
+      assert.ok(etag);
+      assert.equal((await handleRequest(req(path, { 'If-None-Match': etag }))).status, 304);
+      const feed = await res.json();
+      assert.equal(feed.version, 'https://jsonfeed.org/version/1.1');
+      assert.ok(feed.items.length > 0);
+      assert.ok(feed.items.every((item) => item._hk_vision.type === 'project'));
+      assert.ok(feed.items[0].attachments.length > 0);
+      assert.equal(feed.items[0].attachments[0].mime_type, 'image/jpeg');
+    }
+
+    const jsonAll = await (await handleRequest(req('/api/v1/feed.json?type=all'))).json();
+    assert.ok(jsonAll.items.some((i) => i._hk_vision.slug === 'beacon-of-hope'));
+    for (const slug of excludedSlugs) {
+      assert.ok(
+        !jsonAll.items.some((i) => i._hk_vision.slug === slug),
+        `Excluded post "${slug}" leaked into JSON Feed`
+      );
+    }
   });
 });
 

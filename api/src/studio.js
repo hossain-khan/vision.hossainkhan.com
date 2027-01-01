@@ -775,6 +775,8 @@ export function renderStudioHtml(siteTitle = 'H.K. Vision') {
         ['/api/v1/posts', 'Paginated journal posts with EXIF, quote & galleries'],
         ['/api/v1/pages', 'Static pages (about, contact, thanks)'],
         ['/api/v1/search?q=lighthouse', 'Cross-collection search'],
+        ['/api/v1/feed.xml', 'RSS 2.0 feed of featured photography (?type=project|post|all)'],
+        ['/api/v1/feed.json', 'JSON Feed 1.1 with full-res image attachments & EXIF (?type=project|post|all)'],
         ['/api/v1/health', 'Liveness check & snapshot counts'],
         ['/api/v1/openapi.json', 'OpenAPI 3.1 specification'],
         ['/docs', 'Interactive Scalar OpenAPI client'],
