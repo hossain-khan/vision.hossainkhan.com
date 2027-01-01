@@ -15,4 +15,4 @@ There is something magnetic about a road that disappears around a rocky bend. Ca
 	<img src="/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg" alt="Sweeping bend along a cliffside autumn road framed by rugged rock walls and bright orange, yellow, and green trees">
 </div>
 
-> "Two roads diverged in a wood, and I— I took the one less traveled by, and that has made all the difference." – Robert Frost
+> "Two roads diverged in a wood, and I - I took the one less traveled by, and that has made all the difference." - Robert Frost
