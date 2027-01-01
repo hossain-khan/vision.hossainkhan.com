@@ -45,19 +45,5 @@ jobs:
       - name: Validate generated RSS 2.0 XML well-formedness (all modes)
         run: |
           for mode in project post all; do
-            node --input-type=module -e "
-              import fs from 'node:fs';
-              import { buildRssXml } from './src/feeds.js';
-              const snap = JSON.parse(fs.readFileSync('./src/generated/content.json', 'utf8'));
-              process.stdout.write(buildRssXml(snap, 'https://vision-api.hossainkhan.com', '$mode'));
-            " | python3 -c "
-              import sys, xml.etree.ElementTree as ET
-              root = ET.fromstring(sys.stdin.read())
-              assert root.tag == 'rss' and root.attrib.get('version') == '2.0', f'Invalid root: {root.tag} {root.attrib}'
-              channel = root.find('channel')
-              assert channel is not None, 'Missing <channel>'
-              items = channel.findall('item')
-              assert len(items) > 0, 'Expected at least 1 <item> for mode=$mode'
-              print(f'RSS XML valid (mode=$mode): {len(items)} items')
-            "
+            node --input-type=module -e "import fs from 'node:fs'; import { buildRssXml } from './src/feeds.js'; const snap = JSON.parse(fs.readFileSync('./src/generated/content.json', 'utf8')); process.stdout.write(buildRssXml(snap, 'https://vision-api.hossainkhan.com', '$mode'));" | python3 -c "import sys, xml.etree.ElementTree as ET; root = ET.fromstring(sys.stdin.read()); assert root.tag == 'rss' and root.attrib.get('version') == '2.0', f'Invalid root: {root.tag} {root.attrib}'; ch = root.find('channel'); assert ch is not None, 'Missing channel'; items = ch.findall('item'); assert len(items) > 0, 'No items'; print('RSS XML valid (mode=$mode):', len(items), 'items')"
           done
