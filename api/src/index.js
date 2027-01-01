@@ -7,6 +7,7 @@
 import snapshot from './generated/content.json' with { type: 'json' };
 import openapi from '../openapi.json' with { type: 'json' };
 import { resolveCuration } from './curation.js';
+import { renderStudioHtml } from './studio.js';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -205,6 +206,19 @@ function scalarDocsResponse(request, activeSnapshot = snapshot) {
   });
 }
 
+function studioPageResponse(request, activeSnapshot = snapshot) {
+  const html = renderStudioHtml(activeSnapshot.site?.title || 'H.K. Vision');
+  return new Response(request.method === 'HEAD' ? null : html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'public, max-age=300',
+      'X-Robots-Tag': 'noindex, nofollow',
+      ...CORS_HEADERS,
+    },
+  });
+}
+
 export function handleRequest(request, env = {}, activeSnapshot = snapshot, now = new Date()) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
@@ -229,10 +243,12 @@ export function handleRequest(request, env = {}, activeSnapshot = snapshot, now 
         name: `${activeSnapshot.site.title} API`,
         version: activeSnapshot.meta.api_version,
         endpoints: {
+          studio: '/studio',
           docs: '/api/v1/docs',
           health: '/api/v1/health',
           site: '/api/v1/site',
           home: '/api/v1/home',
+          curation: '/api/v1/curation',
           projects: '/api/v1/projects',
           posts: '/api/v1/posts',
           pages: '/api/v1/pages',
@@ -312,6 +328,36 @@ export function handleRequest(request, env = {}, activeSnapshot = snapshot, now 
       200,
       activeSnapshot
     );
+  }
+
+  if (pathname === '/api/v1/curation') {
+    return jsonResponse(
+      {
+        meta: {
+          schema_version: activeSnapshot.meta.schema_version,
+          api_version: activeSnapshot.meta.api_version,
+          generated_at: activeSnapshot.meta.generated_at,
+        },
+        curation: activeSnapshot.curation,
+        resolved: {
+          mode: curation.mode,
+          eyebrow: curation.eyebrow,
+          cta_label: curation.cta_label,
+          focal_point: curation.focal_point,
+          featured_id: curation.featured_id,
+          featured_slug: curation.featured_item?.slug || null,
+          virtual_rooms_slugs: curation.virtual_rooms.map((item) => item.slug),
+        },
+      },
+      request,
+      env,
+      200,
+      activeSnapshot
+    );
+  }
+
+  if (pathname === '/studio' || pathname === '/curator') {
+    return studioPageResponse(request, activeSnapshot);
   }
 
   if (pathname === '/docs' || pathname === '/api/v1/docs') {

@@ -173,7 +173,7 @@ describe('H.K. Vision API v1', () => {
     const discovery = await (await handleRequest(req('/api/v1'))).json();
     assertKeysDocumented(discovery, 'DiscoveryResponse', 'discovery');
     for (const [name, route] of Object.entries(discovery.endpoints)) {
-      if (name === 'docs') continue; // HTML Scalar UI, not a JSON API route
+      if (name === 'docs' || name === 'studio') continue; // HTML UI routes, not JSON API endpoints
       assert.ok(spec.paths[route], `OpenAPI drift: discovery endpoint "${route}" missing from openapi.paths`);
     }
 
@@ -207,6 +207,13 @@ describe('H.K. Vision API v1', () => {
     if (home.recent_posts[0]) {
       assertKeysDocumented(home.recent_posts[0], 'ContentItem', 'home.recent_posts[0]');
     }
+
+    // Verify Curation endpoint & nested models
+    const curRes = await (await handleRequest(req('/api/v1/curation'))).json();
+    assertKeysDocumented(curRes, 'CurationResponse', 'curation');
+    assertKeysDocumented(curRes.meta, 'HomeMeta', 'curation.meta');
+    assertKeysDocumented(curRes.curation, 'CurationConfig', 'curation.curation');
+    assertKeysDocumented(curRes.resolved, 'CurationResolved', 'curation.resolved');
 
     // Verify paginated project response & nested models
     const projects = await (await handleRequest(req('/api/v1/projects?limit=1'))).json();
@@ -295,6 +302,29 @@ describe('H.K. Vision API v1', () => {
     assert.ok(socialNames.includes('facebook'));
     assert.ok(socialNames.includes('instagram'));
     assert.ok(socialNames.includes('google-play'));
+  });
+
+  it('serves the zero-dependency Studio curator portal and GET /api/v1/curation', async () => {
+    for (const path of ['/studio', '/curator']) {
+      const res = await handleRequest(req(path));
+      assert.equal(res.status, 200);
+      assert.match(res.headers.get('content-type') || '', /text\/html/);
+      assert.match(res.headers.get('x-robots-tag') || '', /noindex/i);
+      const html = await res.text();
+      assert.ok(html.includes('Curation Builder'));
+      assert.ok(html.includes('Content Browser'));
+      assert.ok(html.includes('/api/v1/curation'));
+      assert.ok(!/<script[^>]+src=["']https?:/i.test(html), 'Studio should have no external script dependencies');
+    }
+
+    const curRes = await handleRequest(req('/api/v1/curation'));
+    assert.equal(curRes.status, 200);
+    const body = await curRes.json();
+    assert.ok(body.curation?.featured);
+    assert.ok(Array.isArray(body.curation?.featured_pool));
+    assert.ok(Array.isArray(body.curation?.virtual_rooms));
+    assert.ok(body.resolved?.featured_slug);
+    assert.ok(Array.isArray(body.resolved?.virtual_rooms_slugs));
   });
 });
 
