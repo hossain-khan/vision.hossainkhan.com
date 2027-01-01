@@ -11,6 +11,8 @@ featured_image: '/images/front-page/PXL_20261011_192529320-take-the-windy-road-1
 
 There is something magnetic about a road that disappears around a rocky bend. Carved alongside steep cliffs and wrapped in golden, amber, and deep green autumn foliage, every curve invites you to slow down, roll down the window, and stay a little longer in the moment. Under a dramatic blanket of clouds, the hills glowed with peak fall color—a quiet reminder that the best views rarely wait on a straight line.
 
+So, when you can, take it, just take the windy road and get lost in time and nature.
+
 <div class="gallery" data-columns="1">
 	<img src="/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg" alt="Sweeping bend along a cliffside autumn road framed by rugged rock walls and bright orange, yellow, and green trees">
 </div>
