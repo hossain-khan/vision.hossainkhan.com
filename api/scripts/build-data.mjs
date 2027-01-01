@@ -19,6 +19,8 @@ const OUT_FILE = path.join(OUT_DIR, 'content.json');
 
 const SITE_URL = (process.env.SITE_URL || 'https://vision.hossainkhan.com').replace(/\/+$/, '');
 const SCHEMA_VERSION = '1.0.0';
+// Social icon entries kept on the website footer/JSON-LD but excluded from the API.
+const API_EXCLUDED_SOCIALS = new Set(['couch', 'pen-nib', 'connectdevelop']);
 
 function toAbsoluteUrl(urlPath) {
   if (!urlPath) return null;
@@ -132,7 +134,7 @@ function parseSettings(filePath) {
       const m = line.match(/^\s{2}([a-z0-9-]+)_url:\s*(.*)$/i);
       if (m) {
         const value = unquote(m[2]);
-        if (value) {
+        if (value && !API_EXCLUDED_SOCIALS.has(m[1].toLowerCase())) {
           defaults.socials.push({ name: m[1], url: value });
         }
       }
