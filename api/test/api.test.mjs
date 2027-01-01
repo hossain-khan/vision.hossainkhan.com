@@ -2,6 +2,7 @@ import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
 import { getDayOfYearUtc, normalizeFocalPoint, resolveCuration } from '../src/curation.js';
+import { buildJsonFeed, buildRssXml } from '../src/feeds.js';
 
 function req(path, headers = {}, method = 'GET') {
   return new Request(`https://vision-api.hossainkhan.com${path}`, { method, headers });
@@ -392,6 +393,64 @@ describe('H.K. Vision API v1', () => {
         `Excluded post "${slug}" leaked into JSON Feed`
       );
     }
+
+    // ?type=post returns only non-excluded journal posts
+    const rssPosts = await (await handleRequest(req('/api/v1/feed.xml?type=post'))).text();
+    assert.ok(rssPosts.includes('/blog/beacon-of-hope'));
+    assert.ok(!rssPosts.includes('/project/take-the-windy-road'));
+    for (const slug of excludedSlugs) {
+      assert.ok(!rssPosts.includes(`/blog/${slug}`), `Excluded post "${slug}" leaked into RSS post feed`);
+    }
+
+    const jsonPosts = await (await handleRequest(req('/api/v1/feed.json?type=post'))).json();
+    assert.ok(jsonPosts.items.length > 0);
+    assert.ok(jsonPosts.items.every((i) => i._hk_vision.type === 'post'));
+    assert.ok(jsonPosts.items.some((i) => i._hk_vision.slug === 'beacon-of-hope'));
+    for (const slug of excludedSlugs) {
+      assert.ok(
+        !jsonPosts.items.some((i) => i._hk_vision.slug === slug),
+        `Excluded post "${slug}" leaked into JSON post feed`
+      );
+    }
+  });
+
+  it('escapes XML special characters and handles missing dates/images in feeds', () => {
+    const synthetic = {
+      meta: { generated_at: 'not-a-date' },
+      site: { title: 'A & B <Vision>', url: 'https://example.com', tagline: 'Tom & "Jerry"' },
+      projects: [
+        {
+          id: 'project:special',
+          type: 'project',
+          slug: 'special',
+          title: `Sun & Sea <"2027"> 'Test'`,
+          url: 'https://example.com/project/special?a=1&b=2',
+          date: 'bad-date',
+          excerpt: '5 < 10 & 10 > 5',
+          body_html: '<p>Hi</p>',
+          featured_image: null,
+          images: [],
+          galleries: [],
+          exif: null,
+          quote: null,
+        },
+      ],
+      posts: [],
+    };
+
+    const xml = buildRssXml(synthetic, 'https://api.example.com', 'project');
+    assert.ok(xml.includes('<title>A &amp; B &lt;Vision&gt; — Featured Photography</title>'));
+    assert.ok(xml.includes('<title>Sun &amp; Sea &lt;&quot;2027&quot;&gt; &apos;Test&apos;</title>'));
+    assert.ok(xml.includes('<link>https://example.com/project/special?a=1&amp;b=2</link>'));
+    assert.ok(xml.includes('<description>5 &lt; 10 &amp; 10 &gt; 5</description>'));
+    assert.ok(!xml.includes('<pubDate>'));
+    assert.ok(!xml.includes('<enclosure'));
+
+    const jf = buildJsonFeed(synthetic, 'https://api.example.com', 'project');
+    assert.equal(jf.items.length, 1);
+    assert.equal(jf.items[0].image, null);
+    assert.deepEqual(jf.items[0].attachments, []);
+    assert.equal(jf.items[0].title, `Sun & Sea <"2027"> 'Test'`);
   });
 });
 
