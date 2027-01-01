@@ -93,7 +93,7 @@
                   "site": {
                     "title": "H.K. Vision",
                     "url": "https://vision.hossainkhan.com",
-                    "tagline": "Vision though H.K.'s 👁️",
+                    "tagline": "Vision through H.K.'s 👁️",
                     "favicon": "https://vision.hossainkhan.com/images/favicon.png",
                     "navigation": [
                       {
@@ -139,8 +139,333 @@
                         "url": "https://hossainkhan.com/"
                       }
                     ],
-                    "legacy_photos_feed": "https://vision.hossainkhan.com/photos.json"
+                    "legacy_photos_feed": "https://vision.hossainkhan.com/photos.json",
+                    "featured": {
+                      "id": "project:take-the-windy-road",
+                      "slug": "take-the-windy-road",
+                      "type": "project",
+                      "eyebrow": "FEATURED EXHIBITION • 2026"
+                    }
                   }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/home": {
+      "get": {
+        "operationId": "getHome",
+        "summary": "Get server-curated Home payload (featured exhibition, virtual rooms, recent posts)",
+        "responses": {
+          "200": {
+            "description": "Pre-resolved Home screen curation payload",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeResponse"
+                },
+                "example": {
+                  "meta": {
+                    "schema_version": "1.0.0",
+                    "api_version": "v1",
+                    "generated_at": "2026-12-31T13:33:01.773Z"
+                  },
+                  "featured": {
+                    "mode": "pinned",
+                    "eyebrow": "FEATURED EXHIBITION • 2026",
+                    "cta_label": "Enter Exhibition",
+                    "focal_point": {
+                      "x": 0.5,
+                      "y": 0.65
+                    },
+                    "item": {
+                      "id": "project:take-the-windy-road",
+                      "type": "project",
+                      "slug": "take-the-windy-road",
+                      "title": "Take the windy road 🚗",
+                      "subtitle": "f: 1.68, t: 1/9901, l: 6.9mm, Pixel 11 Pro",
+                      "description": null,
+                      "date": "2026-10-11T16:25:29Z",
+                      "year": 2026,
+                      "url": "https://vision.hossainkhan.com/project/take-the-windy-road",
+                      "path": "/project/take-the-windy-road",
+                      "featured_image": {
+                        "url": "https://vision.hossainkhan.com/images/front-page/PXL_20261011_192529320-take-the-windy-road-1600x957.jpg",
+                        "path": "/images/front-page/PXL_20261011_192529320-take-the-windy-road-1600x957.jpg",
+                        "alt": "Take the windy road 🚗",
+                        "width": 1600,
+                        "height": 957,
+                        "variants": {
+                          "webp_800": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20261011_192529320-take-the-windy-road-1600x957-800w.webp",
+                          "webp_1600": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20261011_192529320-take-the-windy-road-1600x957-1600w.webp"
+                        },
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/9901, l: 6.9mm, ISO 24, Google Pixel 11 Pro",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/9901",
+                          "focal_length": "6.9mm",
+                          "iso": "24",
+                          "camera": "Google Pixel 11 Pro"
+                        }
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/9901, l: 6.9mm, Pixel 11 Pro",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/9901",
+                        "focal_length": "6.9mm",
+                        "iso": "24",
+                        "camera": "Pixel 11 Pro"
+                      },
+                      "quote": {
+                        "raw": "\"Two roads diverged in a wood, and I - I took the one less traveled by, and that has made all the difference.\" - Robert Frost",
+                        "text": "Two roads diverged in a wood, and I - I took the one less traveled by, and that has made all the difference.",
+                        "author": "Robert Frost"
+                      },
+                      "excerpt": "Take the windy road 🚗 There is something magnetic about a road that disappears around a rocky bend. Carved alongside steep cliffs and wrapped in golden, amber, and deep green autumn foliage, every curve invites you to…",
+                      "body_markdown": "![A winding mountain highway with double yellow lines curving around rocky cliffs lined with golden and amber autumn trees under dramatic overcast skies](/images/front-page/PXL_20261011_192529320-take-the-windy-road.jpg)\n\n## Take the windy road 🚗\n\nThere is something magnetic about a road that disappears around a rocky bend. Carved alongside steep cliffs and wrapped in golden, amber, and deep green autumn foliage, every curve invites you to slow down, roll down the window, and stay a little longer in the moment. Under a dramatic blanket of clouds, the hills glowed with peak fall color—a quiet reminder that the best views rarely wait on a straight line.\n\nSo, when you can, take it, just take the windy road and get lost in time and nature.\n\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg\" alt=\"Sweeping bend along a cliffside autumn road framed by rugged rock walls and bright orange, yellow, and green trees\">\n</div>\n\n> \"Two roads diverged in a wood, and I - I took the one less traveled by, and that has made all the difference.\" - Robert Frost",
+                      "body_markdown_clean": "![A winding mountain highway with double yellow lines curving around rocky cliffs lined with golden and amber autumn trees under dramatic overcast skies](/images/front-page/PXL_20261011_192529320-take-the-windy-road.jpg)\n\n## Take the windy road 🚗\n\nThere is something magnetic about a road that disappears around a rocky bend. Carved alongside steep cliffs and wrapped in golden, amber, and deep green autumn foliage, every curve invites you to slow down, roll down the window, and stay a little longer in the moment. Under a dramatic blanket of clouds, the hills glowed with peak fall color—a quiet reminder that the best views rarely wait on a straight line.\n\nSo, when you can, take it, just take the windy road and get lost in time and nature.",
+                      "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/front-page/PXL_20261011_192529320-take-the-windy-road.jpg\" alt=\"A winding mountain highway with double yellow lines curving around rocky cliffs lined with golden and amber autumn trees under dramatic overcast skies\"></p>\n<h2>Take the windy road 🚗</h2>\n<p>There is something magnetic about a road that disappears around a rocky bend. Carved alongside steep cliffs and wrapped in golden, amber, and deep green autumn foliage, every curve invites you to slow down, roll down the window, and stay a little longer in the moment. Under a dramatic blanket of clouds, the hills glowed with peak fall color—a quiet reminder that the best views rarely wait on a straight line.</p>\n<p>So, when you can, take it, just take the windy road and get lost in time and nature.</p>\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"https://vision.hossainkhan.com/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg\" alt=\"Sweeping bend along a cliffside autumn road framed by rugged rock walls and bright orange, yellow, and green trees\">\n</div>\n<blockquote><p>\"Two roads diverged in a wood, and I - I took the one less traveled by, and that has made all the difference.\" - Robert Frost</p></blockquote>",
+                      "galleries": [
+                        {
+                          "columns": 1,
+                          "layout": "carousel",
+                          "images": [
+                            {
+                              "url": "https://vision.hossainkhan.com/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg",
+                              "path": "/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg",
+                              "alt": "Sweeping bend along a cliffside autumn road framed by rugged rock walls and bright orange, yellow, and green trees",
+                              "width": null,
+                              "height": null,
+                              "variants": null,
+                              "exif": {
+                                "raw": "f: 1.68, t: 1/617, l: 6.9mm, ISO 24, Google Pixel 11 Pro",
+                                "aperture": "1.68",
+                                "shutter_speed": "1/617",
+                                "focal_length": "6.9mm",
+                                "iso": "24",
+                                "camera": "Google Pixel 11 Pro"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "images": [
+                        {
+                          "url": "https://vision.hossainkhan.com/images/front-page/PXL_20261011_192529320-take-the-windy-road.jpg",
+                          "path": "/images/front-page/PXL_20261011_192529320-take-the-windy-road.jpg",
+                          "alt": "A winding mountain highway with double yellow lines curving around rocky cliffs lined with golden and amber autumn trees under dramatic overcast skies",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/9901, l: 6.9mm, ISO 24, Google Pixel 11 Pro",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/9901",
+                            "focal_length": "6.9mm",
+                            "iso": "24",
+                            "camera": "Google Pixel 11 Pro"
+                          }
+                        },
+                        {
+                          "url": "https://vision.hossainkhan.com/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg",
+                          "path": "/images/front-page/PXL_20261011_192055386.MP-take-the-windy-road.jpg",
+                          "alt": "Sweeping bend along a cliffside autumn road framed by rugged rock walls and bright orange, yellow, and green trees",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/617, l: 6.9mm, ISO 24, Google Pixel 11 Pro",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/617",
+                            "focal_length": "6.9mm",
+                            "iso": "24",
+                            "camera": "Google Pixel 11 Pro"
+                          }
+                        }
+                      ],
+                      "is_featured": true
+                    }
+                  },
+                  "virtual_rooms": [
+                    {
+                      "id": "project:crimson-carpet",
+                      "type": "project",
+                      "slug": "crimson-carpet",
+                      "title": "Crimson Carpet 🍂",
+                      "subtitle": "f: 1.68, t: 1/507, l: 6.9mm, Pixel 9 Pro XL",
+                      "description": null,
+                      "date": "2025-10-17T13:24:00Z",
+                      "year": 2025,
+                      "url": "https://vision.hossainkhan.com/project/crimson-carpet",
+                      "path": "/project/crimson-carpet",
+                      "featured_image": {
+                        "url": "https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200.jpg",
+                        "path": "/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200.jpg",
+                        "alt": "Crimson Carpet 🍂",
+                        "width": 2617,
+                        "height": 1200,
+                        "variants": {
+                          "webp_800": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200-800w.webp",
+                          "webp_1600": "https://vision.hossainkhan.com/images/webp/front-page/PXL_20251017_162446046.PANO-crimson-carpet-2600x1200-1600w.webp"
+                        },
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/507, l: 6.9mm, ISO 22, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/507",
+                          "focal_length": "6.9mm",
+                          "iso": "22",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/507, l: 6.9mm, Pixel 9 Pro XL",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/507",
+                        "focal_length": "6.9mm",
+                        "iso": "22",
+                        "camera": "Pixel 9 Pro XL"
+                      },
+                      "quote": {
+                        "raw": "\"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop",
+                        "text": "Autumn carries more gold in its pocket than all the other seasons.",
+                        "author": "Jim Bishop"
+                      },
+                      "excerpt": "Crimson Carpet 🍂 Near Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant…",
+                      "body_markdown": "![](/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg)\n\n## Crimson Carpet 🍂\nNear Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.\n\n> \"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop",
+                      "body_markdown_clean": "![](/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg)\n\n## Crimson Carpet 🍂\nNear Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.",
+                      "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg\" alt=\"\"></p>\n<p>## Crimson Carpet 🍂<br>Near Folly Lake along Highway 4 in Nova Scotia, autumn transforms the landscape into a breathtaking masterpiece. The ground becomes a vibrant crimson carpet as wild blueberry plants turn brilliant shades of red, contrasting beautifully against the golden hillsides and evergreen forests. This is nature's grand finale before winter's arrival—a spectacular display of color that reminds us of the beauty in every season's change.</p>\n<blockquote><p>\"Autumn carries more gold in its pocket than all the other seasons.\" – Jim Bishop</p></blockquote>",
+                      "galleries": [],
+                      "images": [
+                        {
+                          "url": "https://vision.hossainkhan.com/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg",
+                          "path": "/images/front-page/PXL_20251017_162446046.PANO-crimson-carpet.jpg",
+                          "alt": "",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/507, l: 6.9mm, ISO 22, Google Pixel 9 Pro XL",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/507",
+                            "focal_length": "6.9mm",
+                            "iso": "22",
+                            "camera": "Google Pixel 9 Pro XL"
+                          }
+                        }
+                      ],
+                      "is_featured": false
+                    }
+                  ],
+                  "recent_posts": [
+                    {
+                      "id": "post:beacon-of-hope",
+                      "type": "post",
+                      "slug": "beacon-of-hope",
+                      "title": "Beacon of Hope 🗼",
+                      "subtitle": null,
+                      "description": null,
+                      "date": "2025-10-09T15:08:00Z",
+                      "year": 2025,
+                      "url": "https://vision.hossainkhan.com/blog/beacon-of-hope",
+                      "path": "/blog/beacon-of-hope",
+                      "featured_image": {
+                        "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000.jpg",
+                        "path": "/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000.jpg",
+                        "alt": "Beacon of Hope 🗼",
+                        "width": 1718,
+                        "height": 999,
+                        "variants": {
+                          "webp_800": "https://vision.hossainkhan.com/images/webp/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000-800w.webp",
+                          "webp_1600": "https://vision.hossainkhan.com/images/webp/2025-10/PXL_20251009_180807171.MP-beacon-of-hope-1700x1000-1600w.webp"
+                        },
+                        "exif": {
+                          "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                          "aperture": "1.68",
+                          "shutter_speed": "1/1912",
+                          "focal_length": "6.9mm",
+                          "iso": "21",
+                          "camera": "Google Pixel 9 Pro XL"
+                        }
+                      },
+                      "exif": {
+                        "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                        "aperture": "1.68",
+                        "shutter_speed": "1/1912",
+                        "focal_length": "6.9mm",
+                        "iso": "21",
+                        "camera": "Google Pixel 9 Pro XL"
+                      },
+                      "quote": {
+                        "raw": "\"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy",
+                        "text": "We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.",
+                        "author": "John F. Kennedy"
+                      },
+                      "excerpt": "Beacon of Hope 🗼 Peggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms,…",
+                      "body_markdown": "![](/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg)\n\n## Beacon of Hope 🗼\n\nPeggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.\n\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg\">\n</div>\n\n> \"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy",
+                      "body_markdown_clean": "![](/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg)\n\n## Beacon of Hope 🗼\n\nPeggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.",
+                      "body_html": "<p><img src=\"https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg\" alt=\"\"></p>\n<h2>Beacon of Hope 🗼</h2>\n<p>Peggy's Cove, Nova Scotia—where the iconic lighthouse stands sentinel on ancient granite rocks, guiding mariners through the Atlantic waters. This timeless beacon has weathered countless storms, standing as a symbol of resilience and hope against the dramatic seascape. The raw beauty of this rugged coastline reminds us that even in the face of nature's power, there is grace, strength, and unwavering guidance.</p>\n<div class=\"gallery\" data-columns=\"1\">\n\t<img src=\"https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg\">\n</div>\n<blockquote><p>\"We are tied to the ocean. And when we go back to the sea, whether it is to sail or to watch, we are going back from whence we came.\" – John F. Kennedy</p></blockquote>",
+                      "galleries": [
+                        {
+                          "columns": 1,
+                          "layout": "carousel",
+                          "images": [
+                            {
+                              "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                              "path": "/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                              "alt": "",
+                              "width": null,
+                              "height": null,
+                              "variants": null,
+                              "exif": {
+                                "raw": "f: 1.68, t: 1/3534, l: 6.9mm, ISO 20, Google Pixel 9 Pro XL",
+                                "aperture": "1.68",
+                                "shutter_speed": "1/3534",
+                                "focal_length": "6.9mm",
+                                "iso": "20",
+                                "camera": "Google Pixel 9 Pro XL"
+                              }
+                            }
+                          ]
+                        }
+                      ],
+                      "images": [
+                        {
+                          "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg",
+                          "path": "/images/2025-10/PXL_20251009_180807171.MP-beacon-of-hope.jpg",
+                          "alt": "",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/1912, l: 6.9mm, ISO 21, Google Pixel 9 Pro XL",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/1912",
+                            "focal_length": "6.9mm",
+                            "iso": "21",
+                            "camera": "Google Pixel 9 Pro XL"
+                          }
+                        },
+                        {
+                          "url": "https://vision.hossainkhan.com/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                          "path": "/images/2025-10/PXL_20251009_180555331.PANO-beacon-of-hope.jpg",
+                          "alt": "",
+                          "width": null,
+                          "height": null,
+                          "variants": null,
+                          "exif": {
+                            "raw": "f: 1.68, t: 1/3534, l: 6.9mm, ISO 20, Google Pixel 9 Pro XL",
+                            "aperture": "1.68",
+                            "shutter_speed": "1/3534",
+                            "focal_length": "6.9mm",
+                            "iso": "20",
+                            "camera": "Google Pixel 9 Pro XL"
+                          }
+                        }
+                      ]
+                    }
+                  ]
                 }
               }
             }
@@ -1133,7 +1458,8 @@
               "posts",
               "pages",
               "search",
-              "openapi"
+              "openapi",
+              "home"
             ],
             "properties": {
               "docs": {
@@ -1159,6 +1485,10 @@
               },
               "openapi": {
                 "type": "string"
+              },
+              "home": {
+                "type": "string",
+                "example": "/api/v1/home"
               }
             }
           },
@@ -1278,6 +1608,16 @@
           "legacy_photos_feed": {
             "type": "string",
             "format": "uri"
+          },
+          "featured": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FeaturedSummary"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         }
       },
@@ -1572,6 +1912,10 @@
             "items": {
               "$ref": "#/components/schemas/ImageAsset"
             }
+          },
+          "is_featured": {
+            "type": "boolean",
+            "description": "Present on project items; true when the project is the active resolved featured exhibition."
           }
         }
       },
@@ -1605,6 +1949,152 @@
         "properties": {
           "data": {
             "$ref": "#/components/schemas/ContentItem"
+          }
+        }
+      },
+      "FocalPoint": {
+        "type": "object",
+        "required": [
+          "x",
+          "y"
+        ],
+        "properties": {
+          "x": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "example": 0.5
+          },
+          "y": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "example": 0.65
+          }
+        }
+      },
+      "FeaturedSummary": {
+        "type": "object",
+        "required": [
+          "id",
+          "slug",
+          "type",
+          "eyebrow"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "example": "project:take-the-windy-road"
+          },
+          "slug": {
+            "type": "string",
+            "example": "take-the-windy-road"
+          },
+          "type": {
+            "$ref": "#/components/schemas/ContentType"
+          },
+          "eyebrow": {
+            "type": "string",
+            "example": "FEATURED EXHIBITION • 2026"
+          }
+        }
+      },
+      "HomeMeta": {
+        "type": "object",
+        "required": [
+          "schema_version",
+          "api_version",
+          "generated_at"
+        ],
+        "properties": {
+          "schema_version": {
+            "type": "string",
+            "example": "1.0.0"
+          },
+          "api_version": {
+            "type": "string",
+            "example": "v1"
+          },
+          "generated_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "FeaturedSection": {
+        "type": "object",
+        "required": [
+          "mode",
+          "eyebrow",
+          "cta_label",
+          "focal_point",
+          "item"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "daily_rotation",
+              "newest"
+            ]
+          },
+          "eyebrow": {
+            "type": "string",
+            "example": "FEATURED EXHIBITION • 2026"
+          },
+          "cta_label": {
+            "type": "string",
+            "example": "Enter Exhibition"
+          },
+          "focal_point": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FocalPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "item": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/ContentItem"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      },
+      "HomeResponse": {
+        "type": "object",
+        "required": [
+          "meta",
+          "featured",
+          "virtual_rooms",
+          "recent_posts"
+        ],
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/HomeMeta"
+          },
+          "featured": {
+            "$ref": "#/components/schemas/FeaturedSection"
+          },
+          "virtual_rooms": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentItem"
+            }
+          },
+          "recent_posts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContentItem"
+            }
           }
         }
       }

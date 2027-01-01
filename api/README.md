@@ -16,8 +16,9 @@ The existing `photos.json` feed remains untouched for backward compatibility.
 | `GET` | `/` or `/api/v1` | API discovery document |
 | `GET` | `/docs` or `/api/v1/docs` | Interactive OpenAPI client powered by Scalar |
 | `GET` | `/api/v1/health` | Liveness check & snapshot counts |
-| `GET` | `/api/v1/site` | Site title, navigation, social links, and build metadata |
-| `GET` | `/api/v1/projects` | Paginated portfolio projects |
+| `GET` | `/api/v1/site` | Site title, navigation, social links, active `featured` summary, and build metadata |
+| `GET` | `/api/v1/home` | Server-curated Home payload (`featured` exhibition, `virtual_rooms` shelf, and top 6 `recent_posts`) |
+| `GET` | `/api/v1/projects` | Paginated portfolio projects (includes additive `is_featured: boolean`) |
 | `GET` | `/api/v1/projects/:slug` | Single project detail |
 | `GET` | `/api/v1/posts` | Paginated blog posts |
 | `GET` | `/api/v1/posts/:slug` | Single blog post detail |
@@ -38,6 +39,20 @@ The existing `photos.json` feed remains untouched for backward compatibility.
 - `type` (`/api/v1/search` only) — `project`, `post`, or `page`
 
 All responses include open CORS headers (`*`), `Cache-Control`, and weak `ETag` support (`304 Not Modified`).
+
+## Server-Driven Curation (`_data/curation.json`)
+
+The active hero exhibition and Virtual Rooms shelf are controlled by [`_data/curation.json`](../_data/curation.json) — edit and merge to `main` to update the Home screen without shipping an app update.
+
+- **`featured.mode`**:
+  - `"pinned"` — uses `featured.slug` (falls back to the newest project if missing/not found).
+  - `"daily_rotation"` — deterministically picks from valid entries in `featured_pool` by UTC day of year (`dayOfYear % pool.length`).
+  - `"newest"` (default) — picks the newest project.
+- **`featured.eyebrow`**: optional hero badge override (defaults to `"FEATURED EXHIBITION • <year>"`).
+- **`featured.cta_label`**: optional button label override (defaults to `"Enter Exhibition"`).
+- **`featured.focal_point`**: optional normalized `{ x, y }` anchor in `[0, 1]` for hero cropping (`null` if omitted/invalid).
+- **`virtual_rooms`**: ordered list of project slugs (missing slugs and the active `featured` item are skipped; falls back to the next 12 newest projects if empty).
+- **`is_featured` on `/api/v1/projects`**: reflects whether each project matches the **active resolved `featured` item** (evaluated at request time so `daily_rotation` stays accurate on the current UTC date).
 
 ## Excluding Content from the Public API
 
