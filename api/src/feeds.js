@@ -15,6 +15,37 @@ function escapeXml(value) {
     .replace(/'/g, '&apos;');
 }
 
+function escapeCdata(value) {
+  return String(value ?? '').replace(/\]\]>/g, ']]]]><![CDATA[>');
+}
+
+function stripLeadingTitle(text, title) {
+  const s = String(text || '').trim();
+  const t = String(title || '').trim();
+  if (!s || !t) return s;
+  if (s.startsWith(t)) {
+    const rest = s.slice(t.length).replace(/^[\s—–\-:]+/, '').trim();
+    if (rest) return rest;
+  }
+  return s;
+}
+
+function buildContentHtml(item) {
+  let html = String(item.body_html || '').trim();
+  // Remove a leading heading that merely repeats the item title.
+  const headingMatch = html.match(/^\s*(<p><img\b[^>]*><\/p>\s*)?<h[1-3][^>]*>([\s\S]*?)<\/h[1-3]>\s*/i);
+  if (headingMatch) {
+    const headingText = headingMatch[2].replace(/<[^>]+>/g, '').trim();
+    if (headingText && item.title && headingText === item.title.trim()) {
+      html = (headingMatch[1] || '') + html.slice(headingMatch[0].length);
+    }
+  }
+  if (item.exif?.raw) {
+    html += `\n<p><small><strong>EXIF:</strong> ${escapeXml(item.exif.raw)}</small></p>`;
+  }
+  return html.trim();
+}
+
 function guessMimeType(url) {
   const clean = String(url || '').split('?')[0].toLowerCase();
   if (clean.endsWith('.png')) return 'image/png';
@@ -112,11 +143,8 @@ export function buildRssXml(snapshot, origin, typeParam = 'project') {
       const fullImg = primaryFullImageUrl(item);
       const mime = fullImg ? guessMimeType(fullImg) : null;
       const pubDate = toRfc822(item.date);
-      const descParts = [];
-      if (item.excerpt) descParts.push(item.excerpt);
-      if (item.exif?.raw) descParts.push(`EXIF: ${item.exif.raw}`);
-      if (item.quote?.raw) descParts.push(item.quote.raw);
-      const summary = descParts.join(' — ');
+      const summary = stripLeadingTitle(item.excerpt, item.title);
+      const contentHtml = buildContentHtml(item);
 
       const lines = [
         '    <item>',
@@ -126,6 +154,7 @@ export function buildRssXml(snapshot, origin, typeParam = 'project') {
       ];
       if (pubDate) lines.push(`      <pubDate>${escapeXml(pubDate)}</pubDate>`);
       if (summary) lines.push(`      <description>${escapeXml(summary)}</description>`);
+      if (contentHtml) lines.push(`      <content:encoded><![CDATA[${escapeCdata(contentHtml)}]]></content:encoded>`);
       lines.push(`      <category>${escapeXml(item.type)}</category>`);
       if (fullImg) {
         lines.push(`      <enclosure url="${escapeXml(fullImg)}" length="0" type="${escapeXml(mime)}" />`);
@@ -137,13 +166,18 @@ export function buildRssXml(snapshot, origin, typeParam = 'project') {
     .join('\n');
 
   return `<?xml version="1.0" encoding="UTF-8"?>
-<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/">
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom" xmlns:media="http://search.yahoo.com/mrss/" xmlns:content="http://purl.org/rss/1.0/modules/content/">
   <channel>
     <title>${escapeXml(feedTitle)}</title>
     <link>${escapeXml(siteUrl)}</link>
     <description>${escapeXml(description)}</description>
     <language>en-us</language>
     <lastBuildDate>${escapeXml(lastBuildDate)}</lastBuildDate>
+    <image>
+      <url>${escapeXml(`${siteUrl}/images/hk_vision_app_icon.png`)}</url>
+      <title>${escapeXml(feedTitle)}</title>
+      <link>${escapeXml(siteUrl)}</link>
+    </image>
     <atom:link href="${escapeXml(selfUrl)}" rel="self" type="application/rss+xml" />
 ${itemXml}
   </channel>
