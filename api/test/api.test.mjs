@@ -358,9 +358,14 @@ describe('H.K. Vision API v1', () => {
       const xml = await res.text();
       assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
       assert.ok(xml.includes('<rss version="2.0"'));
+      assert.ok(xml.includes('<image>'));
+      assert.ok(xml.includes('hk_vision_app_icon.png'));
+      assert.ok(xml.includes('<content:encoded><![CDATA['));
+      assert.ok(xml.includes('<strong>EXIF:</strong>'));
       assert.ok(xml.includes('<enclosure url="https://vision.hossainkhan.com/images/'));
       assert.ok(xml.includes('<media:content url="https://vision.hossainkhan.com/images/'));
       assert.ok(xml.includes('/project/take-the-windy-road'));
+      assert.ok(!xml.includes('<description>Take the windy road'));
     }
 
     const rssAll = await (await handleRequest(req('/api/v1/feed.xml?type=all'))).text();
