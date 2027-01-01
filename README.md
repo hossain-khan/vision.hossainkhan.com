@@ -7,6 +7,16 @@ Some of the vision's featured pictures are available via [Muzei](https://play.go
 
 [![](https://lh3.googleusercontent.com/qF9r3ZjtgG-qyHdmjecArtKiulz1gmwL_xl9R3_fzk6igSeoN0wYbJSKEX5d_fxJRwYZJpHbqcLB3i9atl-9dOfUl9an7U43TfZ9PtQ=s0)](https://play.google.com/store/apps/details?id=com.hossainkhan.vision)
 
+### REST API & Home Curation
+All projects, blog posts, static pages, structured EXIF metadata, extracted quotes, galleries, and WebP variants are automatically published via a Cloudflare Workers API on merge to `main`:
+
+- **Base URL:** `https://vision-api.hossainkhan.com/api/v1`
+- **Interactive Docs (Scalar):** `https://vision-api.hossainkhan.com/docs`
+- **OpenAPI 3.1 Spec:** `https://vision-api.hossainkhan.com/api/v1/openapi.json`
+- **Legacy Feed:** `https://vision.hossainkhan.com/photos.json`
+
+To curate the **Featured Exhibition** hero item and **Virtual Rooms** shelf served by `GET /api/v1/home`, edit [`_data/curation.json`](_data/curation.json) and merge to `main`. See [`api/README.md`](api/README.md#server-driven-curation-_datacurationjson) for full instructions (`pinned`, `daily_rotation`, `newest`, `focal_point`, and `virtual_rooms`).
+
 
 ### ⚠️ NOTE: Before you fork this repo/website
 

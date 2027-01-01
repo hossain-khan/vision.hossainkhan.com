@@ -42,17 +42,46 @@ All responses include open CORS headers (`*`), `Cache-Control`, and weak `ETag` 
 
 ## Server-Driven Curation (`_data/curation.json`)
 
-The active hero exhibition and Virtual Rooms shelf are controlled by [`_data/curation.json`](../_data/curation.json) — edit and merge to `main` to update the Home screen without shipping an app update.
+The active hero exhibition and Virtual Rooms shelf are controlled by [`_data/curation.json`](../_data/curation.json) — edit and merge to `main` to update the Home screen without shipping an app update. Changes under `_data/` automatically trigger `api-ci.yml` and Cloudflare Workers Builds.
 
-- **`featured.mode`**:
-  - `"pinned"` — uses `featured.slug` (falls back to the newest project if missing/not found).
-  - `"daily_rotation"` — deterministically picks from valid entries in `featured_pool` by UTC day of year (`dayOfYear % pool.length`).
-  - `"newest"` (default) — picks the newest project.
-- **`featured.eyebrow`**: optional hero badge override (defaults to `"FEATURED EXHIBITION • <year>"`).
-- **`featured.cta_label`**: optional button label override (defaults to `"Enter Exhibition"`).
-- **`featured.focal_point`**: optional normalized `{ x, y }` anchor in `[0, 1]` for hero cropping (`null` if omitted/invalid).
-- **`virtual_rooms`**: ordered list of project slugs (missing slugs and the active `featured` item are skipped; falls back to the next 12 newest projects if empty).
+```json
+{
+  "featured": {
+    "mode": "pinned",
+    "slug": "take-the-windy-road",
+    "type": "project",
+    "eyebrow": "FEATURED EXHIBITION • 2026",
+    "cta_label": "Enter Exhibition",
+    "focal_point": { "x": 0.5, "y": 0.65 }
+  },
+  "featured_pool": [
+    "take-the-windy-road",
+    "crimson-carpet",
+    "the-cactus-pot"
+  ],
+  "virtual_rooms": [
+    "crimson-carpet",
+    "the-cactus-pot",
+    "tunnel-view-edge"
+  ]
+}
+```
+
+### How to Curate Featured & Related Items
+1. Pick project slugs from `_projects/YYYY-MM-DD-<slug>.md` (the filename without the date prefix and `.md`).
+2. Choose `featured.mode`:
+   - **`"pinned"`** — always shows `featured.slug` (falls back to the newest project if missing/not found). Set `featured.type` to `"post"` to pin a blog post instead.
+   - **`"daily_rotation"`** — deterministically rotates through valid slugs in `featured_pool` by UTC day of year (`dayOfYear % pool.length`). No redeploy is needed for daily switches.
+   - **`"newest"`** (default) — always features the newest project.
+3. Optionally customize:
+   - **`featured.eyebrow`** — hero badge override (defaults to `"FEATURED EXHIBITION • <year>"`).
+   - **`featured.cta_label`** — button label override (defaults to `"Enter Exhibition"`).
+   - **`featured.focal_point`** — normalized `{ x, y }` anchor in `[0, 1]` for responsive hero cropping (`null` if omitted/invalid).
+4. Set **`virtual_rooms`** to an ordered list of project slugs for the related-rooms shelf (missing slugs, duplicates, and the active `featured` item are skipped automatically; falls back to the next 12 newest projects if empty).
+5. Run `npm run test:api` to validate schema + curation rules, merge to `main`, and verify live output at `https://vision-api.hossainkhan.com/api/v1/home` (note the 5-minute edge cache TTL, or append `?_cb=1`).
+
 - **`is_featured` on `/api/v1/projects`**: reflects whether each project matches the **active resolved `featured` item** (evaluated at request time so `daily_rotation` stays accurate on the current UTC date).
+- **`site.featured` on `/api/v1/site`**: lightweight `{ id, slug, type, eyebrow }` pointer for clients that only fetch `/api/v1/site`.
 
 ## Excluding Content from the Public API
 

@@ -60,6 +60,7 @@ ajv validate -s photos-schema.json -d photos.json
 - `package.json` / `package-lock.json` — Root test, WebP, and API convenience scripts (`build:api`, `test:api`)
 - `photos.json` / `photos-schema.json` — Legacy public scenery feed & JSON Schema
 - `_data/settings.yml` — Theme settings (title, `favicon_image: /images/favicon.svg`, colors, fonts, menu, social links, analytics, search verification meta tags)
+- `_data/curation.json` — Server-driven Home curation config (`featured`, `featured_pool`, `virtual_rooms`) consumed by `GET /api/v1/home`, `site.featured`, and `is_featured`
 - `_data/image_variants.json` — Auto-generated WebP `800w`/`1600w` paths & intrinsic dimensions for `<picture>` tags
 - `script/optimize-images.mjs` — Generates responsive WebP derivatives via `cwebp` and updates `_data/image_variants.json`
 - `script/check-site.mjs` — Static validator for internal links, `src`/`srcset` assets, and `photos.json` `featured_photos` paths
@@ -80,11 +81,12 @@ ajv validate -s photos-schema.json -d photos.json
 **API Directory (`api/` — Cloudflare Workers):**
 - `api/wrangler.toml` — Worker name `vision-hossainkhan-com-api-server`; `SITE_URL` MUST stay `https://vision.hossainkhan.com` (used to build absolute site/image URLs)
 - `api/package.json` / `api/package-lock.json` — Zero runtime deps; **`package-lock.json` MUST remain committed** because Cloudflare Workers Builds runs `npm clean-install`
-- `api/src/index.js` — Worker router for `/api/v1/{health,site,projects,posts,pages,search,openapi.json}` + Scalar docs at `/docs` and `/api/v1/docs`; supports `?page=`, `?limit=`, `?q=`, `?year=`, `?from=`, `?to=`, `?camera=`, `?lens=`, `?sort=`, `?type=`, CORS `*`, `Cache-Control` (`max-age=300`), and weak `ETag`/`304`
-- `api/scripts/build-data.mjs` — Exports `_projects/`, `_posts/`, `_pages/`, `_data/settings.yml`, and `_data/image_variants.json` to gitignored `api/src/generated/content.json`. Skips dotfiles (`.*`), underscore files (`_*`), files without YAML front matter, and items with `api_exclude: true` or `published: false`. Extracts `quote` (`{ raw, text, author }`), `body_markdown_clean` (no quote or gallery HTML), `galleries`, and `images`.
+- `api/src/index.js` — Worker router for `/api/v1/{health,site,home,projects,posts,pages,search,openapi.json}` + Scalar docs at `/docs` and `/api/v1/docs`; supports `?page=`, `?limit=`, `?q=`, `?year=`, `?from=`, `?to=`, `?camera=`, `?lens=`, `?sort=`, `?type=`, CORS `*`, `Cache-Control` (`max-age=300`), and weak `ETag`/`304`
+- `api/src/curation.js` — Request-time resolver for `_data/curation.json` (`pinned`, `daily_rotation` by UTC day of year, `newest` default); powers `GET /api/v1/home` (`featured`, `virtual_rooms`, top 6 `recent_posts`), `site.featured`, and `is_featured` on project items
+- `api/scripts/build-data.mjs` — Exports `_projects/`, `_posts/`, `_pages/`, `_data/settings.yml`, `_data/curation.json`, and `_data/image_variants.json` to gitignored `api/src/generated/content.json`. Skips dotfiles (`.*`), underscore files (`_*`), files without YAML front matter, and items with `api_exclude: true` or `published: false`. Extracts `quote` (`{ raw, text, author }`), `body_markdown_clean` (no quote or gallery HTML), `galleries`, and `images`.
 - `api/scripts/exif.mjs` — Zero-dependency pure Node.js JPEG APP1 EXIF reader; populates `exif` on `featured_image`, `images[]`, `galleries[].images[]`, blog posts, and fills missing fields (e.g. `iso`) on projects.
 - `api/schemas/content-snapshot.schema.json` & `api/schemas/validate.mjs` — Snapshot contract & zero-dependency validator
-- `api/openapi.json` — Full OpenAPI 3.1 spec (21 component schemas + live examples); `/api/v1/openapi.json` dynamically sets `servers[0].url` to the request origin
+- `api/openapi.json` — Full OpenAPI 3.1 spec (26 component schemas + live examples); `/api/v1/openapi.json` dynamically sets `servers[0].url` to the request origin
 - `api/test/api.test.mjs` — Built-in `node:test` suite including an **automated OpenAPI drift check** verifying `$ref`s, discovery routes, and payload keys match `openapi.json`
 
 ## CI/CD — 8 GitHub Actions (run on push/PR to `main`)
@@ -131,16 +133,18 @@ All `actions/*` steps use the latest major versions (`checkout@v7`, `setup-node@
    npm run optimize:images
    ```
    - Commit both `images/webp/...` files and `_data/image_variants.json`. Animated `.gif` featured images are skipped automatically.
-4. **Update `photos.json` (optional, scenery photos only — no portraits of individuals):**
+4. **Update curation (optional, for featured projects):**
+   - Edit `_data/curation.json` to pin the new slug (`featured.slug`), add it to `featured_pool` (for `daily_rotation`), or order it in `virtual_rooms` (see `api/README.md`). Missing slugs and the active `featured` item are skipped automatically in `virtual_rooms`.
+5. **Update `photos.json` (optional, scenery photos only — no portraits of individuals):**
    - **Convention:** Post-2019 projects are appended chronologically to the end of `blog_photos` (matching *The Cactus Pot*, *Crimson Carpet*, etc.). Validate against `photos-schema.json`.
-5. **Verify before opening a PR:**
+6. **Verify before opening a PR:**
    ```bash
    export GEM_HOME="$HOME/.gem" && export PATH="$HOME/.gem/bin:$PATH"
    bundle exec jekyll build && npm test
    npm run test:api
    ajv validate -s photos-schema.json -d photos.json  # if photos.json changed
    ```
-6. **Merge to `main`:** Both GitHub Pages and the Cloudflare Workers API auto-deploy.
+7. **Merge to `main`:** Both GitHub Pages and the Cloudflare Workers API auto-deploy.
 
 ## SEO, Favicon & Template Conventions
 - **Favicons:** Primary icon is vector `images/favicon.svg` (high-contrast `#f2784b` aperture ring on both light & dark tab bars), paired with `favicon.ico` (root + `images/`), `favicon-16x16.png`, `favicon-32x32.png`, `apple-touch-icon.png` (180×180 from full-bleed `images/hk_vision_app_icon.png`), and `site.webmanifest`. Regenerate all PNG/ICO icons from the 512×512 masters if the logo changes.
