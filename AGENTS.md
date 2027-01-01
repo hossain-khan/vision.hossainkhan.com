@@ -99,7 +99,7 @@ All `actions/*` steps use the latest major versions (`checkout@v7`, `setup-node@
 2. **`site-regression-ci.yml`** — Builds Jekyll (`--future`), runs `npm run check:site` and Playwright E2E/SEO/a11y suite (`npm test`)
 3. **`jekyll-docker.yml`** — Docker build with `jekyll/builder:latest`, runs `jekyll build --future`
 4. **`jekyll.yml`** — Standard build + PR stats
-5. **`validate-json-nodejs.yml`** — Node 12.x: `ajv validate -s photos-schema.json -d photos.json`
+5. **`validate-json-nodejs.yml`** — Node 22: `ajv validate -s photos-schema.json -d photos.json`
 6. **`justify-json.yml`** — Java 21: Justify CLI v3.0.0-RC1 JSON validation
 7. **`json-api-validator.yml`** — Docker: `orrosenblatt/validate-json-action`
 8. **`codeql-analysis.yml`** — JavaScript security scanning (weekly + push/PR)
