@@ -1,20 +1,23 @@
 {
   "featured": {
-    "mode": "pinned",
-    "slug": "take-the-windy-road",
+    "mode": "daily_rotation",
+    "slug": null,
     "type": "project",
-    "eyebrow": "FEATURED EXHIBITION • 2026",
+    "eyebrow": null,
     "cta_label": "Enter Exhibition",
-    "focal_point": { "x": 0.5, "y": 0.65 }
+    "focal_point": null
   },
   "featured_pool": [
-    "take-the-windy-road",
-    "crimson-carpet",
-    "the-cactus-pot"
+    "bloom",
+    "crimson-carpet"
   ],
   "virtual_rooms": [
-    "crimson-carpet",
     "the-cactus-pot",
+    "joy-ride",
+    "little-things-in-jpn",
+    "end-of-the-road",
+    "crimson-carpet",
+    "take-the-windy-road",
     "tunnel-view-edge"
   ]
 }
