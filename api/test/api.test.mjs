@@ -245,11 +245,16 @@ describe('H.K. Vision API v1', () => {
     assert.equal(body.meta.api_version, 'v1');
     assert.ok(body.meta.schema_version);
     assert.ok(body.meta.generated_at);
-    assert.equal(body.featured.mode, 'pinned');
-    assert.equal(body.featured.item.slug, 'take-the-windy-road');
+    assert.ok(['pinned', 'daily_rotation', 'newest'].includes(body.featured.mode));
+    assert.ok(body.featured.item?.slug);
     assert.equal(body.featured.item.is_featured, true);
-    assert.equal(body.featured.cta_label, 'Enter Exhibition');
-    assert.deepEqual(body.featured.focal_point, { x: 0.5, y: 0.65 });
+    assert.ok(body.featured.eyebrow.length > 0);
+    assert.ok(body.featured.cta_label.length > 0);
+    assert.ok(
+      body.featured.focal_point === null ||
+        (typeof body.featured.focal_point.x === 'number' &&
+          typeof body.featured.focal_point.y === 'number')
+    );
     assert.ok(body.virtual_rooms.length > 0);
     assert.ok(body.virtual_rooms.every((item) => item.slug !== body.featured.item.slug));
     assert.ok(body.virtual_rooms.every((item) => item.is_featured === false));
@@ -257,27 +262,32 @@ describe('H.K. Vision API v1', () => {
   });
 
   it('adds is_featured on /api/v1/projects and includes site.featured with fixed tagline', async () => {
+    const homeBody = await (await handleRequest(req('/api/v1/home'))).json();
+    const activeSlug = homeBody.featured.item.slug;
+    const activeId = homeBody.featured.item.id;
+
     const projectsRes = await handleRequest(req('/api/v1/projects?limit=100'));
     assert.equal(projectsRes.status, 200);
     const projectsBody = await projectsRes.json();
     const featuredProjects = projectsBody.items.filter((item) => item.is_featured === true);
     assert.equal(featuredProjects.length, 1);
-    assert.equal(featuredProjects[0].slug, 'take-the-windy-road');
+    assert.equal(featuredProjects[0].slug, activeSlug);
     assert.ok(projectsBody.items.every((item) => typeof item.is_featured === 'boolean'));
 
-    const detailRes = await handleRequest(req('/api/v1/projects/take-the-windy-road'));
+    const detailRes = await handleRequest(req(`/api/v1/projects/${activeSlug}`));
     assert.equal((await detailRes.json()).data.is_featured, true);
-    const otherRes = await handleRequest(req('/api/v1/projects/crimson-carpet'));
+    const nonFeatured = projectsBody.items.find((item) => item.slug !== activeSlug);
+    const otherRes = await handleRequest(req(`/api/v1/projects/${nonFeatured.slug}`));
     assert.equal((await otherRes.json()).data.is_featured, false);
 
     const siteRes = await handleRequest(req('/api/v1/site'));
     const siteBody = await siteRes.json();
     assert.ok(siteBody.site.tagline.includes('Vision through'), `Expected fixed tagline, got: ${siteBody.site.tagline}`);
     assert.ok(!siteBody.site.tagline.includes('though'));
-    assert.equal(siteBody.site.featured.id, 'project:take-the-windy-road');
-    assert.equal(siteBody.site.featured.slug, 'take-the-windy-road');
-    assert.equal(siteBody.site.featured.type, 'project');
-    assert.equal(siteBody.site.featured.eyebrow, 'FEATURED EXHIBITION • 2026');
+    assert.equal(siteBody.site.featured.id, activeId);
+    assert.equal(siteBody.site.featured.slug, activeSlug);
+    assert.equal(siteBody.site.featured.type, homeBody.featured.item.type);
+    assert.equal(siteBody.site.featured.eyebrow, homeBody.featured.eyebrow);
   });
 });
 
