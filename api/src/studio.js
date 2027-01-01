@@ -763,7 +763,7 @@ export function renderStudioHtml(siteTitle = 'H.K. Vision') {
       if (image) lines.push("featured_image: '" + image + "'");
       if (exclude) lines.push('api_exclude: true');
       lines.push('---');
-      $('fm-output').textContent = lines.join('\n');
+      $('fm-output').textContent = lines.join('\\n');
     }
 
     function renderEndpoints() {
