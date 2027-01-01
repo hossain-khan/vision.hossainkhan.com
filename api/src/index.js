@@ -6,6 +6,7 @@
  */
 import snapshot from './generated/content.json' with { type: 'json' };
 import openapi from '../openapi.json' with { type: 'json' };
+import { resolveCuration } from './curation.js';
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -23,7 +24,14 @@ function publicItem(item) {
   return rest;
 }
 
-function buildEtag(body) {
+function publicProjectItem(item, featuredId) {
+  return {
+    ...publicItem(item),
+    is_featured: Boolean(featuredId && item.id === featuredId),
+  };
+}
+
+function buildEtag(body, activeSnapshot = snapshot) {
   // Fast deterministic FNV-1a 32-bit hash for weak ETag generation.
   let hash = 0x811c9dc5;
   for (let i = 0; i < body.length; i += 1) {
@@ -31,22 +39,22 @@ function buildEtag(body) {
     hash = Math.imul(hash, 0x01000193);
   }
   const tag = (hash >>> 0).toString(16).padStart(8, '0');
-  const commit = snapshot.meta?.source_commit || 'local';
+  const commit = activeSnapshot.meta?.source_commit || 'local';
   return `W/"${commit}-${tag}"`;
 }
 
-function jsonResponse(data, request, env = {}, status = 200) {
+function jsonResponse(data, request, env = {}, status = 200, activeSnapshot = snapshot) {
   const maxAge = Number(env.CACHE_MAX_AGE ?? 300);
   const swr = Number(env.CACHE_STALE_WHILE_REVALIDATE ?? 86400);
   const body = JSON.stringify(data);
-  const etag = buildEtag(body);
+  const etag = buildEtag(body, activeSnapshot);
 
   const headers = {
     'Content-Type': 'application/json; charset=utf-8',
     'Cache-Control':
       status === 200 ? `public, max-age=${maxAge}, stale-while-revalidate=${swr}` : 'no-store',
     ETag: etag,
-    'X-API-Version': snapshot.meta?.api_version || 'v1',
+    'X-API-Version': activeSnapshot.meta?.api_version || 'v1',
     ...CORS_HEADERS,
   };
 
@@ -129,7 +137,15 @@ function buildPageUrl(url, nextPage) {
   return copy.pathname + copy.search;
 }
 
-function paginateResponse(items, url, request, env, defaultSort = 'newest') {
+function paginateResponse(
+  items,
+  url,
+  request,
+  env,
+  defaultSort = 'newest',
+  activeSnapshot = snapshot,
+  transformItem = publicItem
+) {
   const page = parsePositiveInt(url.searchParams.get('page'), 1);
   const limit = parsePositiveInt(url.searchParams.get('limit'), DEFAULT_LIMIT, MAX_LIMIT);
 
@@ -139,14 +155,14 @@ function paginateResponse(items, url, request, env, defaultSort = 'newest') {
   const total = sorted.length;
   const totalPages = total === 0 ? 0 : Math.ceil(total / limit);
   const start = (page - 1) * limit;
-  const slice = sorted.slice(start, start + limit).map(publicItem);
+  const slice = sorted.slice(start, start + limit).map(transformItem);
 
   return jsonResponse(
     {
       meta: {
-        api_version: snapshot.meta.api_version,
-        generated_at: snapshot.meta.generated_at,
-        source_commit: snapshot.meta.source_commit,
+        api_version: activeSnapshot.meta.api_version,
+        generated_at: activeSnapshot.meta.generated_at,
+        source_commit: activeSnapshot.meta.source_commit,
       },
       pagination: {
         page,
@@ -159,17 +175,19 @@ function paginateResponse(items, url, request, env, defaultSort = 'newest') {
       items: slice,
     },
     request,
-    env
+    env,
+    200,
+    activeSnapshot
   );
 }
 
-function scalarDocsResponse(request) {
+function scalarDocsResponse(request, activeSnapshot = snapshot) {
   const html = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>${snapshot.site.title} API Reference</title>
+    <title>${activeSnapshot.site.title} API Reference</title>
   </head>
   <body>
     <script id="api-reference" data-url="/api/v1/openapi.json"></script>
@@ -187,7 +205,7 @@ function scalarDocsResponse(request) {
   });
 }
 
-export function handleRequest(request, env = {}) {
+export function handleRequest(request, env = {}, activeSnapshot = snapshot, now = new Date()) {
   if (request.method === 'OPTIONS') {
     return new Response(null, { status: 204, headers: CORS_HEADERS });
   }
@@ -197,27 +215,36 @@ export function handleRequest(request, env = {}) {
 
   const url = new URL(request.url);
   const pathname = url.pathname.replace(/\/+$/, '') || '/';
+  const curation = resolveCuration(
+    activeSnapshot.curation,
+    activeSnapshot.projects,
+    activeSnapshot.posts,
+    now
+  );
 
   // Root discovery endpoint
   if (pathname === '/' || pathname === '/api' || pathname === '/api/v1') {
     return jsonResponse(
       {
-        name: `${snapshot.site.title} API`,
-        version: snapshot.meta.api_version,
+        name: `${activeSnapshot.site.title} API`,
+        version: activeSnapshot.meta.api_version,
         endpoints: {
           docs: '/api/v1/docs',
           health: '/api/v1/health',
           site: '/api/v1/site',
+          home: '/api/v1/home',
           projects: '/api/v1/projects',
           posts: '/api/v1/posts',
           pages: '/api/v1/pages',
           search: '/api/v1/search',
           openapi: '/api/v1/openapi.json',
         },
-        legacy_photos_feed: snapshot.site.legacy_photos_feed,
+        legacy_photos_feed: activeSnapshot.site.legacy_photos_feed,
       },
       request,
-      env
+      env,
+      200,
+      activeSnapshot
     );
   }
 
@@ -225,30 +252,70 @@ export function handleRequest(request, env = {}) {
     return jsonResponse(
       {
         status: 'ok',
-        api_version: snapshot.meta.api_version,
-        schema_version: snapshot.meta.schema_version,
-        generated_at: snapshot.meta.generated_at,
-        source_commit: snapshot.meta.source_commit,
-        counts: snapshot.meta.counts,
+        api_version: activeSnapshot.meta.api_version,
+        schema_version: activeSnapshot.meta.schema_version,
+        generated_at: activeSnapshot.meta.generated_at,
+        source_commit: activeSnapshot.meta.source_commit,
+        counts: activeSnapshot.meta.counts,
       },
       request,
-      env
+      env,
+      200,
+      activeSnapshot
     );
   }
 
   if (pathname === '/api/v1/site') {
     return jsonResponse(
       {
-        meta: snapshot.meta,
-        site: snapshot.site,
+        meta: activeSnapshot.meta,
+        site: {
+          ...activeSnapshot.site,
+          featured: curation.site_featured,
+        },
       },
       request,
-      env
+      env,
+      200,
+      activeSnapshot
+    );
+  }
+
+  if (pathname === '/api/v1/home') {
+    const featuredItem = curation.featured_item
+      ? curation.featured_item.type === 'project'
+        ? publicProjectItem(curation.featured_item, curation.featured_id)
+        : publicItem(curation.featured_item)
+      : null;
+
+    return jsonResponse(
+      {
+        meta: {
+          schema_version: activeSnapshot.meta.schema_version,
+          api_version: activeSnapshot.meta.api_version,
+          generated_at: activeSnapshot.meta.generated_at,
+        },
+        featured: {
+          mode: curation.mode,
+          eyebrow: curation.eyebrow,
+          cta_label: curation.cta_label,
+          focal_point: curation.focal_point,
+          item: featuredItem,
+        },
+        virtual_rooms: curation.virtual_rooms.map((item) =>
+          publicProjectItem(item, curation.featured_id)
+        ),
+        recent_posts: curation.recent_posts.map(publicItem),
+      },
+      request,
+      env,
+      200,
+      activeSnapshot
     );
   }
 
   if (pathname === '/docs' || pathname === '/api/v1/docs') {
-    return scalarDocsResponse(request);
+    return scalarDocsResponse(request, activeSnapshot);
   }
 
   if (pathname === '/api/v1/openapi.json') {
@@ -258,43 +325,71 @@ export function handleRequest(request, env = {}) {
         servers: [{ url: url.origin, description: 'Current API host' }],
       },
       request,
-      env
+      env,
+      200,
+      activeSnapshot
     );
   }
 
   if (pathname === '/api/v1/projects') {
-    return paginateResponse(snapshot.projects, url, request, env, 'newest');
+    return paginateResponse(
+      activeSnapshot.projects,
+      url,
+      request,
+      env,
+      'newest',
+      activeSnapshot,
+      (item) => publicProjectItem(item, curation.featured_id)
+    );
   }
   if (pathname.startsWith('/api/v1/projects/')) {
     const slug = decodeURIComponent(pathname.slice('/api/v1/projects/'.length));
-    const item = snapshot.projects.find((p) => p.slug === slug);
+    const item = activeSnapshot.projects.find((p) => p.slug === slug);
     if (!item) return errorResponse(404, 'not_found', `Project "${slug}" not found.`, request, env);
-    return jsonResponse({ data: publicItem(item) }, request, env);
+    return jsonResponse(
+      { data: publicProjectItem(item, curation.featured_id) },
+      request,
+      env,
+      200,
+      activeSnapshot
+    );
   }
 
   if (pathname === '/api/v1/posts') {
-    return paginateResponse(snapshot.posts, url, request, env, 'newest');
+    return paginateResponse(activeSnapshot.posts, url, request, env, 'newest', activeSnapshot);
   }
   if (pathname.startsWith('/api/v1/posts/')) {
     const slug = decodeURIComponent(pathname.slice('/api/v1/posts/'.length));
-    const item = snapshot.posts.find((p) => p.slug === slug);
+    const item = activeSnapshot.posts.find((p) => p.slug === slug);
     if (!item) return errorResponse(404, 'not_found', `Post "${slug}" not found.`, request, env);
-    return jsonResponse({ data: publicItem(item) }, request, env);
+    return jsonResponse({ data: publicItem(item) }, request, env, 200, activeSnapshot);
   }
 
   if (pathname === '/api/v1/pages') {
-    return paginateResponse(snapshot.pages, url, request, env, 'title');
+    return paginateResponse(activeSnapshot.pages, url, request, env, 'title', activeSnapshot);
   }
   if (pathname.startsWith('/api/v1/pages/')) {
     const slug = decodeURIComponent(pathname.slice('/api/v1/pages/'.length));
-    const item = snapshot.pages.find((p) => p.slug === slug);
+    const item = activeSnapshot.pages.find((p) => p.slug === slug);
     if (!item) return errorResponse(404, 'not_found', `Page "${slug}" not found.`, request, env);
-    return jsonResponse({ data: publicItem(item) }, request, env);
+    return jsonResponse({ data: publicItem(item) }, request, env, 200, activeSnapshot);
   }
 
   if (pathname === '/api/v1/search') {
-    const allItems = [...snapshot.projects, ...snapshot.posts, ...snapshot.pages];
-    return paginateResponse(allItems, url, request, env, 'newest');
+    const allItems = [
+      ...activeSnapshot.projects,
+      ...activeSnapshot.posts,
+      ...activeSnapshot.pages,
+    ];
+    return paginateResponse(
+      allItems,
+      url,
+      request,
+      env,
+      'newest',
+      activeSnapshot,
+      (item) => (item.type === 'project' ? publicProjectItem(item, curation.featured_id) : publicItem(item))
+    );
   }
 
   return errorResponse(404, 'not_found', `Unknown route "${pathname}".`, request, env);

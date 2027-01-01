@@ -1,0 +1,20 @@
+{
+  "featured": {
+    "mode": "pinned",
+    "slug": "take-the-windy-road",
+    "type": "project",
+    "eyebrow": "FEATURED EXHIBITION • 2026",
+    "cta_label": "Enter Exhibition",
+    "focal_point": { "x": 0.5, "y": 0.65 }
+  },
+  "featured_pool": [
+    "take-the-windy-road",
+    "crimson-carpet",
+    "the-cactus-pot"
+  ],
+  "virtual_rooms": [
+    "crimson-carpet",
+    "the-cactus-pot",
+    "tunnel-view-edge"
+  ]
+}

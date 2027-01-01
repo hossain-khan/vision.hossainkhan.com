@@ -1,6 +1,7 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import { handleRequest } from '../src/index.js';
+import { getDayOfYearUtc, normalizeFocalPoint, resolveCuration } from '../src/curation.js';
 
 function req(path, headers = {}, method = 'GET') {
   return new Request(`https://vision-api.hossainkhan.com${path}`, { method, headers });
@@ -185,6 +186,27 @@ describe('H.K. Vision API v1', () => {
     assertKeysDocumented(site, 'SiteResponse', 'site');
     assertKeysDocumented(site.meta, 'SnapshotMeta', 'site.meta');
     assertKeysDocumented(site.site, 'SiteInfo', 'site.site');
+    if (site.site.featured) {
+      assertKeysDocumented(site.site.featured, 'FeaturedSummary', 'site.site.featured');
+    }
+
+    // Verify curated Home response & nested models
+    const home = await (await handleRequest(req('/api/v1/home'))).json();
+    assertKeysDocumented(home, 'HomeResponse', 'home');
+    assertKeysDocumented(home.meta, 'HomeMeta', 'home.meta');
+    assertKeysDocumented(home.featured, 'FeaturedSection', 'home.featured');
+    if (home.featured.focal_point) {
+      assertKeysDocumented(home.featured.focal_point, 'FocalPoint', 'home.featured.focal_point');
+    }
+    if (home.featured.item) {
+      assertKeysDocumented(home.featured.item, 'ContentItem', 'home.featured.item');
+    }
+    if (home.virtual_rooms[0]) {
+      assertKeysDocumented(home.virtual_rooms[0], 'ContentItem', 'home.virtual_rooms[0]');
+    }
+    if (home.recent_posts[0]) {
+      assertKeysDocumented(home.recent_posts[0], 'ContentItem', 'home.recent_posts[0]');
+    }
 
     // Verify paginated project response & nested models
     const projects = await (await handleRequest(req('/api/v1/projects?limit=1'))).json();
@@ -206,5 +228,176 @@ describe('H.K. Vision API v1', () => {
       }
     }
     if (post.images[0]) assertKeysDocumented(post.images[0], 'ImageAsset', 'post.images[0]');
+  });
+
+  it('serves GET /api/v1/home with edge caching, featured curation, and recent posts', async () => {
+    const res = await handleRequest(req('/api/v1/home'));
+    assert.equal(res.status, 200);
+    assert.equal(res.headers.get('access-control-allow-origin'), '*');
+    assert.match(res.headers.get('cache-control') || '', /public, max-age=300/);
+    const etag = res.headers.get('etag');
+    assert.ok(etag);
+
+    const notModified = await handleRequest(req('/api/v1/home', { 'If-None-Match': etag }));
+    assert.equal(notModified.status, 304);
+
+    const body = await res.json();
+    assert.equal(body.meta.api_version, 'v1');
+    assert.ok(body.meta.schema_version);
+    assert.ok(body.meta.generated_at);
+    assert.equal(body.featured.mode, 'pinned');
+    assert.equal(body.featured.item.slug, 'take-the-windy-road');
+    assert.equal(body.featured.item.is_featured, true);
+    assert.equal(body.featured.cta_label, 'Enter Exhibition');
+    assert.deepEqual(body.featured.focal_point, { x: 0.5, y: 0.65 });
+    assert.ok(body.virtual_rooms.length > 0);
+    assert.ok(body.virtual_rooms.every((item) => item.slug !== body.featured.item.slug));
+    assert.ok(body.virtual_rooms.every((item) => item.is_featured === false));
+    assert.ok(body.recent_posts.length > 0 && body.recent_posts.length <= 6);
+  });
+
+  it('adds is_featured on /api/v1/projects and includes site.featured with fixed tagline', async () => {
+    const projectsRes = await handleRequest(req('/api/v1/projects?limit=100'));
+    assert.equal(projectsRes.status, 200);
+    const projectsBody = await projectsRes.json();
+    const featuredProjects = projectsBody.items.filter((item) => item.is_featured === true);
+    assert.equal(featuredProjects.length, 1);
+    assert.equal(featuredProjects[0].slug, 'take-the-windy-road');
+    assert.ok(projectsBody.items.every((item) => typeof item.is_featured === 'boolean'));
+
+    const detailRes = await handleRequest(req('/api/v1/projects/take-the-windy-road'));
+    assert.equal((await detailRes.json()).data.is_featured, true);
+    const otherRes = await handleRequest(req('/api/v1/projects/crimson-carpet'));
+    assert.equal((await otherRes.json()).data.is_featured, false);
+
+    const siteRes = await handleRequest(req('/api/v1/site'));
+    const siteBody = await siteRes.json();
+    assert.ok(siteBody.site.tagline.includes('Vision through'), `Expected fixed tagline, got: ${siteBody.site.tagline}`);
+    assert.ok(!siteBody.site.tagline.includes('though'));
+    assert.equal(siteBody.site.featured.id, 'project:take-the-windy-road');
+    assert.equal(siteBody.site.featured.slug, 'take-the-windy-road');
+    assert.equal(siteBody.site.featured.type, 'project');
+    assert.equal(siteBody.site.featured.eyebrow, 'FEATURED EXHIBITION • 2026');
+  });
+});
+
+describe('Curation resolver', () => {
+  const mkProject = (slug, date) => ({
+    id: `project:${slug}`,
+    type: 'project',
+    slug,
+    title: slug,
+    date,
+    year: Number(date.slice(0, 4)),
+  });
+
+  const sampleProjects = Array.from({ length: 15 }, (_, i) => {
+    const num = String(15 - i).padStart(2, '0');
+    const day = String(15 - i).padStart(2, '0');
+    return mkProject(`proj-${num}`, `2026-10-${day}T12:00:00Z`);
+  });
+  const samplePosts = Array.from({ length: 8 }, (_, i) => ({
+    id: `post:post-${i}`,
+    type: 'post',
+    slug: `post-${i}`,
+    date: `2026-09-${String(20 - i).padStart(2, '0')}T12:00:00Z`,
+  }));
+
+  it('handles pinned mode with valid slug and missing slug fallback', () => {
+    const valid = resolveCuration(
+      { featured: { mode: 'pinned', slug: 'proj-10', eyebrow: 'CUSTOM', cta_label: 'Open' } },
+      sampleProjects,
+      samplePosts
+    );
+    assert.equal(valid.mode, 'pinned');
+    assert.equal(valid.featured_item.slug, 'proj-10');
+    assert.equal(valid.eyebrow, 'CUSTOM');
+    assert.equal(valid.cta_label, 'Open');
+
+    const fallback = resolveCuration(
+      { featured: { mode: 'pinned', slug: 'missing-slug' } },
+      sampleProjects,
+      samplePosts
+    );
+    assert.equal(fallback.featured_item.slug, 'proj-15');
+    assert.equal(fallback.eyebrow, 'FEATURED EXHIBITION • 2026');
+    assert.equal(fallback.cta_label, 'Enter Exhibition');
+  });
+
+  it('handles daily_rotation deterministically by UTC date and skips invalid slugs', () => {
+    const config = {
+      featured: { mode: 'daily_rotation' },
+      featured_pool: ['ghost-1', 'proj-10', 'missing-2', 'proj-11', 'proj-12'],
+    };
+    const day1 = new Date('2027-01-01T00:00:00Z');
+    const day2 = new Date('2027-01-02T00:00:00Z');
+    const day1Later = new Date('2027-01-01T23:59:59Z');
+    const validPool = ['proj-10', 'proj-11', 'proj-12'];
+
+    const r1 = resolveCuration(config, sampleProjects, samplePosts, day1);
+    const r1Again = resolveCuration(config, sampleProjects, samplePosts, day1Later);
+    const r2 = resolveCuration(config, sampleProjects, samplePosts, day2);
+
+    assert.equal(r1.featured_item.slug, validPool[getDayOfYearUtc(day1) % validPool.length]);
+    assert.equal(r1Again.featured_item.slug, r1.featured_item.slug);
+    assert.equal(r2.featured_item.slug, validPool[getDayOfYearUtc(day2) % validPool.length]);
+    assert.notEqual(r1.featured_item.slug, r2.featured_item.slug);
+
+    const emptyPool = resolveCuration(
+      { featured: { mode: 'daily_rotation' }, featured_pool: ['nope'] },
+      sampleProjects,
+      samplePosts,
+      day1
+    );
+    assert.equal(emptyPool.featured_item.slug, 'proj-15');
+  });
+
+  it('defaults to newest mode when omitted or unknown', () => {
+    const omitted = resolveCuration({}, sampleProjects, samplePosts);
+    assert.equal(omitted.mode, 'newest');
+    assert.equal(omitted.featured_item.slug, 'proj-15');
+
+    const unknown = resolveCuration(
+      { featured: { mode: 'random_future_mode' } },
+      sampleProjects,
+      samplePosts
+    );
+    assert.equal(unknown.mode, 'newest');
+    assert.equal(unknown.featured_item.slug, 'proj-15');
+  });
+
+  it('filters virtual_rooms order, excludes featured item, and falls back to next 12', () => {
+    const curated = resolveCuration(
+      {
+        featured: { mode: 'pinned', slug: 'proj-12' },
+        virtual_rooms: ['proj-08', 'missing-room', 'proj-12', 'proj-05', 'proj-08', 'proj-14'],
+      },
+      sampleProjects,
+      samplePosts
+    );
+    assert.deepEqual(
+      curated.virtual_rooms.map((p) => p.slug),
+      ['proj-08', 'proj-05', 'proj-14']
+    );
+
+    const fallback = resolveCuration(
+      { featured: { mode: 'pinned', slug: 'proj-15' }, virtual_rooms: [] },
+      sampleProjects,
+      samplePosts
+    );
+    assert.equal(fallback.virtual_rooms.length, 12);
+    assert.ok(fallback.virtual_rooms.every((p) => p.slug !== 'proj-15'));
+    assert.equal(fallback.virtual_rooms[0].slug, 'proj-14');
+    assert.equal(fallback.recent_posts.length, 6);
+  });
+
+  it('handles omitted, null, and out-of-range focal_point safely', () => {
+    assert.equal(normalizeFocalPoint(undefined), null);
+    assert.equal(normalizeFocalPoint(null), null);
+    assert.equal(normalizeFocalPoint({ x: -0.1, y: 0.5 }), null);
+    assert.equal(normalizeFocalPoint({ x: 0.5, y: 1.5 }), null);
+    assert.equal(normalizeFocalPoint({ x: '0.5', y: 0.5 }), null);
+    assert.deepEqual(normalizeFocalPoint({ x: 0, y: 1 }), { x: 0, y: 1 });
+    assert.deepEqual(normalizeFocalPoint({ x: 0.5, y: 0.65 }), { x: 0.5, y: 0.65 });
   });
 });

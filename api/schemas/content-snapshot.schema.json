@@ -4,7 +4,7 @@
   "title": "H.K. Vision API Content Snapshot",
   "description": "Build-time normalized content snapshot bundled into the Cloudflare Worker.",
   "type": "object",
-  "required": ["meta", "site", "projects", "posts", "pages"],
+  "required": ["meta", "site", "curation", "projects", "posts", "pages"],
   "additionalProperties": false,
   "properties": {
     "meta": {
@@ -58,6 +58,43 @@
           }
         },
         "legacy_photos_feed": { "type": "string" }
+      }
+    },
+    "curation": {
+      "type": "object",
+      "required": ["featured", "featured_pool", "virtual_rooms"],
+      "properties": {
+        "featured": {
+          "type": "object",
+          "properties": {
+            "mode": { "type": "string", "enum": ["pinned", "daily_rotation", "newest"] },
+            "slug": { "type": ["string", "null"] },
+            "type": { "type": "string", "enum": ["project", "post"] },
+            "eyebrow": { "type": ["string", "null"] },
+            "cta_label": { "type": ["string", "null"] },
+            "focal_point": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "required": ["x", "y"],
+                  "properties": {
+                    "x": { "type": "number", "minimum": 0, "maximum": 1 },
+                    "y": { "type": "number", "minimum": 0, "maximum": 1 }
+                  }
+                },
+                { "type": "null" }
+              ]
+            }
+          }
+        },
+        "featured_pool": {
+          "type": "array",
+          "items": { "type": "string" }
+        },
+        "virtual_rooms": {
+          "type": "array",
+          "items": { "type": "string" }
+        }
       }
     },
     "projects": {

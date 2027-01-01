@@ -20,7 +20,7 @@ menu_settings:
 footer_settings:
   logo_image: /images/hk_vision_app_site_logo_small.png
   logo_width: 50
-  footer_tagline: Vision though H.K.'s 👁️
+  footer_tagline: Vision through H.K.'s 👁️
 
 grid_settings:
   overlay_opacity: 0.8

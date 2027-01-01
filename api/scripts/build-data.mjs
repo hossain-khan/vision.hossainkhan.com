@@ -593,9 +593,28 @@ function getSourceCommit() {
   }
 }
 
+function loadCurationConfig() {
+  const curationFile = path.join(REPO_ROOT, '_data', 'curation.json');
+  const fallback = {
+    featured: {
+      mode: 'newest',
+      slug: null,
+      type: 'project',
+      eyebrow: null,
+      cta_label: 'Enter Exhibition',
+      focal_point: null,
+    },
+    featured_pool: [],
+    virtual_rooms: [],
+  };
+  if (!fs.existsSync(curationFile)) return fallback;
+  return JSON.parse(fs.readFileSync(curationFile, 'utf8'));
+}
+
 function main() {
   const variantsMap = loadImageVariants();
   const site = parseSettings(path.join(REPO_ROOT, '_data', 'settings.yml'));
+  const curation = loadCurationConfig();
 
   const projects = loadCollection('_projects', 'project', variantsMap);
   const posts = loadCollection('_posts', 'post', variantsMap);
@@ -615,6 +634,7 @@ function main() {
       },
     },
     site,
+    curation,
     projects: projects.items,
     posts: posts.items,
     pages: pages.items,

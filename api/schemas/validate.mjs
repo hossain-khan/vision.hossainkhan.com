@@ -71,7 +71,7 @@ if (!fs.existsSync(DATA_FILE)) {
 
 const data = JSON.parse(fs.readFileSync(DATA_FILE, 'utf8'));
 
-for (const key of ['meta', 'site', 'projects', 'posts', 'pages']) {
+for (const key of ['meta', 'site', 'curation', 'projects', 'posts', 'pages']) {
   check(key in data, `Top-level key "${key}" is required`);
 }
 
@@ -86,6 +86,31 @@ check(typeof data.site?.title === 'string' && data.site.title.length > 0, 'site.
 check(typeof data.site?.url === 'string' && /^https?:\/\//.test(data.site.url), 'site.url must be absolute URL');
 check(Array.isArray(data.site?.navigation), 'site.navigation must be an array');
 check(Array.isArray(data.site?.socials), 'site.socials must be an array');
+
+const validModes = new Set(['pinned', 'daily_rotation', 'newest']);
+check(typeof data.curation === 'object' && data.curation !== null, 'curation must be an object');
+if (data.curation && typeof data.curation === 'object') {
+  const featured = data.curation.featured;
+  check(typeof featured === 'object' && featured !== null, 'curation.featured must be an object');
+  if (featured && typeof featured === 'object' && featured.mode !== undefined) {
+    check(validModes.has(featured.mode), `curation.featured.mode invalid: ${featured.mode}`);
+  }
+  if (featured?.focal_point !== null && featured?.focal_point !== undefined) {
+    const fp = featured.focal_point;
+    check(
+      typeof fp === 'object' &&
+        typeof fp.x === 'number' &&
+        typeof fp.y === 'number' &&
+        fp.x >= 0 &&
+        fp.x <= 1 &&
+        fp.y >= 0 &&
+        fp.y <= 1,
+      'curation.featured.focal_point must have numeric x, y in [0, 1]'
+    );
+  }
+  check(Array.isArray(data.curation.featured_pool), 'curation.featured_pool must be an array');
+  check(Array.isArray(data.curation.virtual_rooms), 'curation.virtual_rooms must be an array');
+}
 
 const seenIds = new Set();
 for (const item of data.projects || []) validateItem(item, 'project', seenIds);
