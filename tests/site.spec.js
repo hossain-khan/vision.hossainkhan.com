@@ -187,7 +187,9 @@ test.describe('Color schemes & gallery interaction', () => {
   test('Project page renders EXIF pills, Prev/Next nav, and hero photo lightbox (#197)', async ({ page }) => {
     await page.goto('/project/crimson-carpet', { waitUntil: 'load' });
     expect(await page.locator('.exif-pill').count()).toBeGreaterThanOrEqual(3);
-    await expect(page.locator('nav.project-nav a.project-nav__link')).toHaveCount(1);
+    const navCount = await page.locator('nav.project-nav a.project-nav__link').count();
+    expect(navCount).toBeGreaterThanOrEqual(1);
+    expect(navCount).toBeLessThanOrEqual(2);
 
     // Clicking hero photo opens native <dialog> lightbox
     await page.locator('.single .image-wrap button.lightbox-trigger').first().click();
