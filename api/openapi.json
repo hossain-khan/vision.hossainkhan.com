@@ -473,6 +473,70 @@
         }
       }
     },
+    "/api/v1/curation": {
+      "get": {
+        "operationId": "getCuration",
+        "summary": "Get raw _data/curation.json config and currently resolved curation IDs",
+        "responses": {
+          "200": {
+            "description": "Raw curation config and resolved state",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CurationResponse"
+                },
+                "example": {
+                  "meta": {
+                    "schema_version": "1.0.0",
+                    "api_version": "v1",
+                    "generated_at": "2027-01-01T15:38:09.938Z"
+                  },
+                  "curation": {
+                    "featured": {
+                      "mode": "daily_rotation",
+                      "slug": null,
+                      "type": "project",
+                      "eyebrow": null,
+                      "cta_label": "Enter Exhibition",
+                      "focal_point": null
+                    },
+                    "featured_pool": [
+                      "bloom",
+                      "crimson-carpet"
+                    ],
+                    "virtual_rooms": [
+                      "the-cactus-pot",
+                      "joy-ride",
+                      "little-things-in-jpn",
+                      "end-of-the-road",
+                      "crimson-carpet",
+                      "take-the-windy-road",
+                      "tunnel-view-edge"
+                    ]
+                  },
+                  "resolved": {
+                    "mode": "daily_rotation",
+                    "eyebrow": "FEATURED EXHIBITION • 2025",
+                    "cta_label": "Enter Exhibition",
+                    "focal_point": null,
+                    "featured_id": "project:crimson-carpet",
+                    "featured_slug": "crimson-carpet",
+                    "virtual_rooms_slugs": [
+                      "the-cactus-pot",
+                      "joy-ride",
+                      "little-things-in-jpn",
+                      "end-of-the-road",
+                      "take-the-windy-road",
+                      "tunnel-view-edge"
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/projects": {
       "get": {
         "operationId": "listProjects",
@@ -1459,7 +1523,9 @@
               "pages",
               "search",
               "openapi",
-              "home"
+              "home",
+              "studio",
+              "curation"
             ],
             "properties": {
               "docs": {
@@ -1489,6 +1555,14 @@
               "home": {
                 "type": "string",
                 "example": "/api/v1/home"
+              },
+              "studio": {
+                "type": "string",
+                "example": "/studio"
+              },
+              "curation": {
+                "type": "string",
+                "example": "/api/v1/curation"
               }
             }
           },
@@ -2095,6 +2169,147 @@
             "items": {
               "$ref": "#/components/schemas/ContentItem"
             }
+          }
+        }
+      },
+      "CurationConfig": {
+        "type": "object",
+        "required": [
+          "featured",
+          "featured_pool",
+          "virtual_rooms"
+        ],
+        "properties": {
+          "featured": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "pinned",
+                  "daily_rotation",
+                  "newest"
+                ]
+              },
+              "slug": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "type": {
+                "$ref": "#/components/schemas/ContentType"
+              },
+              "eyebrow": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "cta_label": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "focal_point": {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/FocalPoint"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "featured_pool": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "virtual_rooms": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CurationResolved": {
+        "type": "object",
+        "required": [
+          "mode",
+          "eyebrow",
+          "cta_label",
+          "focal_point",
+          "featured_id",
+          "featured_slug",
+          "virtual_rooms_slugs"
+        ],
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "pinned",
+              "daily_rotation",
+              "newest"
+            ]
+          },
+          "eyebrow": {
+            "type": "string"
+          },
+          "cta_label": {
+            "type": "string"
+          },
+          "focal_point": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/FocalPoint"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "featured_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "featured_slug": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "virtual_rooms_slugs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "CurationResponse": {
+        "type": "object",
+        "required": [
+          "meta",
+          "curation",
+          "resolved"
+        ],
+        "properties": {
+          "meta": {
+            "$ref": "#/components/schemas/HomeMeta"
+          },
+          "curation": {
+            "$ref": "#/components/schemas/CurationConfig"
+          },
+          "resolved": {
+            "$ref": "#/components/schemas/CurationResolved"
           }
         }
       }

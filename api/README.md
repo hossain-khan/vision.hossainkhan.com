@@ -14,10 +14,12 @@ The existing `photos.json` feed remains untouched for backward compatibility.
 | Method | Path | Description |
 | --- | --- | --- |
 | `GET` | `/` or `/api/v1` | API discovery document |
+| `GET` | `/studio` or `/curator` | Read-only interactive Curator Portal (content browser, slug copier, visual focal-point picker, `curation.json` builder) |
 | `GET` | `/docs` or `/api/v1/docs` | Interactive OpenAPI client powered by Scalar |
 | `GET` | `/api/v1/health` | Liveness check & snapshot counts |
 | `GET` | `/api/v1/site` | Site title, navigation, social links, active `featured` summary, and build metadata |
 | `GET` | `/api/v1/home` | Server-curated Home payload (`featured` exhibition, `virtual_rooms` shelf, and top 6 `recent_posts`) |
+| `GET` | `/api/v1/curation` | Raw `_data/curation.json` config and currently resolved IDs (used by `/studio`) |
 | `GET` | `/api/v1/projects` | Paginated portfolio projects (includes additive `is_featured: boolean`) |
 | `GET` | `/api/v1/projects/:slug` | Single project detail |
 | `GET` | `/api/v1/posts` | Paginated blog posts |
