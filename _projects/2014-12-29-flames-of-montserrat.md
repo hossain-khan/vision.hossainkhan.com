@@ -1,13 +1,13 @@
 ---
-title: 'Light of Hope 🕯️'
+title: 'Flames of Montserrat 🕯️'
 subtitle: 'f: 2.0, t: 1/33s, l: 3.8mm'
 date: 2014-12-29 15:50:20
-featured_image: '/images/front-page/IMG_20141229_155020-light-of-hope-1343x1600.jpg'
+featured_image: '/images/front-page/IMG_20141229_155020-flames-of-montserrat-1343x1600.jpg'
 ---
 
-![Rows of glowing red and yellow votive candles in glass jars burning along a dark rock wall at Montserrat Abbey, with tiers of blue and red candles shimmering in the background](/images/front-page/IMG_20141229_155020-light-of-hope.jpg)
+![Rows of glowing red and yellow votive candles in glass jars burning along a dark rock wall at Montserrat Abbey, with tiers of blue and red candles shimmering in the background](/images/front-page/IMG_20141229_155020-flames-of-montserrat.jpg)
 
-## Light of Hope 🕯️
+## Flames of Montserrat 🕯️
 
 I took this during a Europe road trip in late 2014 while stopping at Montserrat. Walking along the path leading out from the Basilica, the dark rock wall opened up into a glowing stretch of red, yellow, and blue votive candles.
 
