@@ -257,6 +257,12 @@
     "webp_800": "/images/webp/front-page/IMG_3791-spring-is-here-2021-1200x1800-800w.webp",
     "webp_1600": "/images/webp/front-page/IMG_3791-spring-is-here-2021-1200x1800-1600w.webp"
   },
+  "/images/front-page/IMG_4099-bw-pure-joy-1200x1600.jpg": {
+    "width": 1200,
+    "height": 1600,
+    "webp_800": "/images/webp/front-page/IMG_4099-bw-pure-joy-1200x1600-800w.webp",
+    "webp_1600": "/images/webp/front-page/IMG_4099-bw-pure-joy-1200x1600-1600w.webp"
+  },
   "/images/front-page/IMG_4180-frozen-drops-1600x1100.jpg": {
     "width": 1585,
     "height": 1159,
