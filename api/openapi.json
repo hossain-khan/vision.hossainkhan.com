@@ -3,7 +3,7 @@
   "info": {
     "title": "H.K. Vision API",
     "version": "1.0.0",
-    "description": "Public read-only edge API exposing portfolio projects, blog posts, static pages, structured EXIF metadata, extracted quotes, galleries, and responsive image variants from vision.hossainkhan.com.",
+    "description": "Public read-only edge API exposing portfolio projects, blog posts, static pages, structured EXIF metadata, extracted quotes, galleries, and responsive image variants from vision.hossainkhan.com. Updated automatically on every merge to `main`.\n\n### Public Feeds (No Auth)\n- **RSS 2.0:** [`/api/v1/feed.xml`](/api/v1/feed.xml) (alias `/feed.xml`) — full `<content:encoded>` HTML, EXIF footer, channel aperture icon, and full-res JPEG `<enclosure>` / `<media:content>` links.\n- **JSON Feed 1.1:** [`/api/v1/feed.json`](/api/v1/feed.json) (alias `/feed.json`) — full-res downloadable `attachments[]` (EXIF preserved) plus `_hk_vision` structured metadata.\n- Both feeds default to **featured projects** (`?type=project`), also accept `?type=post` or `?type=all`, and automatically honor `api_exclude: true`.\n\n### Curator Portal\n- **H.K. Vision Studio:** [`/studio`](/studio) — read-only browser for content, slugs, focal-point picking, and generating `_data/curation.json`.",
     "contact": {
       "name": "Hossain Khan",
       "url": "https://vision.hossainkhan.com/contact"

@@ -91,8 +91,9 @@ The active hero exhibition and Virtual Rooms shelf are controlled by [`_data/cur
 
 Both public feeds require **no API key or token** and automatically honor `api_exclude: true`:
 
-- **RSS 2.0:** `https://vision-api.hossainkhan.com/api/v1/feed.xml` (supports `?type=project`, `?type=post`, or `?type=all`)
-- **JSON Feed 1.1:** `https://vision-api.hossainkhan.com/api/v1/feed.json` (includes full-res `attachments[]` preserving original JPEG EXIF)
+- **RSS 2.0:** `https://vision-api.hossainkhan.com/api/v1/feed.xml` (supports `?type=project`, `?type=post`, or `?type=all`). Includes `<channel><image>` aperture icon, clean `<description>` summaries, full `<content:encoded>` HTML (story, gallery photos, `<blockquote>`, and `EXIF:` footer), plus full-res `<enclosure>` / `<media:content>` JPEG links.
+- **JSON Feed 1.1:** `https://vision-api.hossainkhan.com/api/v1/feed.json` (includes full-res `attachments[]` preserving original JPEG EXIF and `_hk_vision` structured metadata).
+- **Automated validation:** `api-ci.yml` strictly parses generated RSS XML across all three modes (`project`, `post`, `all`) via Python's `xml.etree.ElementTree.fromstring` and validates `feed.json` against `api/openapi.json`.
 
 ### Syncing Into a Personal Immich Instance
 Immich does not natively subscribe to external RSS/JSON URLs, so subscribers can run a small scheduled script (e.g. daily cron) that downloads new JPEGs from `feed.json` into a folder mounted as an Immich **External Library** (EXIF is preserved automatically, and no Immich API key is needed):
