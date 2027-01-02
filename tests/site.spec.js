@@ -199,6 +199,25 @@ test.describe('Color schemes & gallery interaction', () => {
     await expect(dialog).toHaveJSProperty('open', false);
   });
 
+  test('Portrait photos fit comfortably within desktop viewport height while preserving aspect ratio', async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/project/pure-joy', { waitUntil: 'load' });
+    const metrics = await page.locator('.single .image-wrap img').first().evaluate((img) => {
+      const rect = img.getBoundingClientRect();
+      return {
+        width: rect.width,
+        height: rect.height,
+        naturalWidth: img.naturalWidth,
+        naturalHeight: img.naturalHeight,
+      };
+    });
+    expect(metrics.height).toBeLessThanOrEqual(900 * 0.8);
+    expect(metrics.width).toBeGreaterThan(300);
+    const renderedRatio = metrics.width / metrics.height;
+    const naturalRatio = metrics.naturalWidth / metrics.naturalHeight;
+    expect(renderedRatio).toBeCloseTo(naturalRatio, 2);
+  });
+
   test('Single-column gallery renders native CSS scroll-snap carousel (#197)', async ({ page }) => {
     await page.goto('/blog/beacon-of-hope', { waitUntil: 'load' });
     const carousel = page.locator('.gallery--carousel').first();
