@@ -32,6 +32,8 @@
       "required": ["title", "url", "navigation", "socials"],
       "properties": {
         "title": { "type": "string" },
+        "author": { "type": "string" },
+        "copyright": { "type": "string" },
         "url": { "type": "string" },
         "tagline": { "type": "string" },
         "favicon": { "type": ["string", "null"] },

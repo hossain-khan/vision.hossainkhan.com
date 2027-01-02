@@ -77,6 +77,8 @@ function parseFrontMatter(rawContent) {
 function parseSettings(filePath) {
   const defaults = {
     title: 'H.K. Vision',
+    author: 'Hossain Khan',
+    copyright: '© Hossain Khan. All rights reserved.',
     url: SITE_URL,
     tagline: '',
     favicon: null,
