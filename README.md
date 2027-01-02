@@ -5,7 +5,7 @@
 ### Android Wallpaper Plugin
 Some of the vision's featured pictures are available via [Muzei](https://play.google.com/store/apps/details?id=net.nurik.roman.muzei) Android Live wallpaper app.
 
-[![](https://lh3.googleusercontent.com/qF9r3ZjtgG-qyHdmjecArtKiulz1gmwL_xl9R3_fzk6igSeoN0wYbJSKEX5d_fxJRwYZJpHbqcLB3i9atl-9dOfUl9an7U43TfZ9PtQ=s0)](https://play.google.com/store/apps/details?id=com.hossainkhan.vision)
+<a href="https://play.google.com/store/apps/details?id=com.hossainkhan.vision"><img src="https://liquidlabs.ca/img/google-play.svg" height="40"></a>
 
 ### REST API & Home Curation
 All public projects, blog posts, static pages, structured EXIF metadata, extracted quotes, galleries, and WebP variants are automatically published via a Cloudflare Workers API on merge to `main` (items marked `api_exclude: true` are omitted from the public API and feeds):
