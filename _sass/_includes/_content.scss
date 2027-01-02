@@ -313,8 +313,23 @@
 	}
 }
 
-.image-wrap img {
+.image-wrap .lightbox-trigger {
+	width: fit-content;
+	max-width: 100%;
 	margin: 0 auto;
+}
+
+.image-wrap img,
+.image-wrap .lightbox-trigger img,
+.single p > img {
+	display: block;
+	width: auto;
+	height: auto;
+	max-width: 100%;
+	max-height: 78vh;
+	max-height: 78dvh;
+	margin: 0 auto;
+	border-radius: 4px;
 }
 
 .video {
