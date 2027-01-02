@@ -1,4 +1,10 @@
 {
+  "/images/2010-09/IMG_0278-miami-beach-signs-900x1600.jpg": {
+    "width": 900,
+    "height": 1600,
+    "webp_800": "/images/webp/2010-09/IMG_0278-miami-beach-signs-900x1600-800w.webp",
+    "webp_1600": "/images/webp/2010-09/IMG_0278-miami-beach-signs-900x1600-1600w.webp"
+  },
   "/images/2014-11/IMG_20141117_163103-sunset-near-golden-gate-bridge-1600x1000.jpg": {
     "width": 1624,
     "height": 1008,
