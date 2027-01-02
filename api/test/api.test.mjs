@@ -303,6 +303,8 @@ describe('H.K. Vision API v1', () => {
     const siteBody = await siteRes.json();
     assert.ok(siteBody.site.tagline.includes('Vision through'), `Expected fixed tagline, got: ${siteBody.site.tagline}`);
     assert.ok(!siteBody.site.tagline.includes('though'));
+    assert.equal(siteBody.site.author, 'Hossain Khan');
+    assert.equal(siteBody.site.copyright, '© Hossain Khan. All rights reserved.');
     assert.equal(siteBody.site.featured.id, activeId);
     assert.equal(siteBody.site.featured.slug, activeSlug);
     assert.equal(siteBody.site.featured.type, homeBody.featured.item.type);
@@ -359,6 +361,7 @@ describe('H.K. Vision API v1', () => {
       assert.ok(xml.startsWith('<?xml version="1.0" encoding="UTF-8"?>'));
       assert.ok(xml.includes('<rss version="2.0"'));
       assert.ok(xml.includes('<image>'));
+      assert.ok(xml.includes('<copyright>© Hossain Khan. All rights reserved.</copyright>'));
       assert.ok(xml.includes('hk_vision_app_icon.png'));
       assert.ok(xml.includes('<content:encoded><![CDATA['));
       assert.ok(xml.includes('<strong>EXIF:</strong>'));

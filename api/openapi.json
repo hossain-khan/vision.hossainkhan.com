@@ -145,7 +145,9 @@
                       "slug": "take-the-windy-road",
                       "type": "project",
                       "eyebrow": "FEATURED EXHIBITION • 2026"
-                    }
+                    },
+                    "author": "Hossain Khan",
+                    "copyright": "© Hossain Khan. All rights reserved."
                   }
                 }
               }
@@ -1770,6 +1772,14 @@
                 "type": "null"
               }
             ]
+          },
+          "author": {
+            "type": "string",
+            "example": "Hossain Khan"
+          },
+          "copyright": {
+            "type": "string",
+            "example": "© Hossain Khan. All rights reserved."
           }
         }
       },

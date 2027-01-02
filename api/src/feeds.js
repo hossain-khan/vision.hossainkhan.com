@@ -191,6 +191,7 @@ export function buildRssXml(snapshot, origin, typeParam = 'project') {
     <title>${escapeXml(feedTitle)}</title>
     <link>${escapeXml(siteUrl)}</link>
     <description>${escapeXml(description)}</description>
+    <copyright>${escapeXml(snapshot.site?.copyright || '© Hossain Khan. All rights reserved.')}</copyright>
     <language>en-us</language>
     <lastBuildDate>${escapeXml(lastBuildDate)}</lastBuildDate>
     <image>

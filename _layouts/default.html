@@ -100,6 +100,7 @@
 				"url": "{{ '/' | absolute_url }}",
 				"name": {{ site_title | jsonify }},
 				"description": {{ meta_description | jsonify }},
+				"copyrightNotice": "© Hossain Khan. All rights reserved.",
 				"publisher": { "@id": "{{ '/' | absolute_url }}#person" }
 			},
 			{
@@ -131,6 +132,8 @@
 		"description": {{ meta_description | jsonify }},
 		"image": {{ og_image_url | jsonify }},
 		"datePublished": {{ page.date | date_to_xmlschema | jsonify }},
+		"copyrightHolder": { "@type": "Person", "name": "Hossain Khan" },
+		"copyrightNotice": "© Hossain Khan. All rights reserved.",
 		"author": {
 			"@type": "Person",
 			"name": "Hossain Khan",
@@ -160,6 +163,8 @@
 		"image": {{ og_image_url | jsonify }},
 		{% if page.date %}"dateCreated": {{ page.date | date_to_xmlschema | jsonify }},{% endif %}
 		{% if page.subtitle %}"exifData": {{ page.subtitle | jsonify }},{% endif %}
+		"copyrightHolder": { "@type": "Person", "name": "Hossain Khan" },
+		"copyrightNotice": "© Hossain Khan. All rights reserved.",
 		"author": {
 			"@type": "Person",
 			"name": "Hossain Khan",
