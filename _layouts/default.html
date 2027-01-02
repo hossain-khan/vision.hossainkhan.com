@@ -21,9 +21,9 @@
 		{% assign page_title = page.title | append: " – " | append: site_title %}
 	{% endif %}
 	{% assign canonical_url = page.url | replace: 'index.html', '' | absolute_url %}
-	{% assign raw_desc = page.description | default: '' | strip_html | strip_newlines | normalize_whitespace %}
+	{% assign raw_desc = page.description | default: '' | strip_html | normalize_whitespace %}
 	{% if raw_desc == '' and page.content != blank %}
-		{% assign raw_desc = page.content | strip_html | strip_newlines | normalize_whitespace %}
+		{% assign raw_desc = page.content | replace: '</h1>', '</h1> ' | replace: '</h2>', '</h2> ' | replace: '</h3>', '</h3> ' | replace: '</h4>', '</h4> ' | replace: '</p>', '</p> ' | replace: '</li>', '</li> ' | replace: '</blockquote>', '</blockquote> ' | replace: '<br>', ' ' | replace: '<br/>', ' ' | replace: '<br />', ' ' | strip_html | normalize_whitespace %}
 		{% if page.title != blank %}
 			{% assign desc_trimmed = raw_desc | remove_first: page.title | strip %}
 			{% if desc_trimmed != '' %}
