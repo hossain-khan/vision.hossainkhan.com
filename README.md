@@ -12,6 +12,9 @@ All projects, blog posts, static pages, structured EXIF metadata, extracted quot
 
 - **Base URL:** `https://vision-api.hossainkhan.com/api/v1`
 - **Interactive Docs (Scalar):** `https://vision-api.hossainkhan.com/docs`
+- **Curator Portal (Studio):** `https://vision-api.hossainkhan.com/studio`
+- **RSS 2.0 Feed (no auth):** `https://vision-api.hossainkhan.com/api/v1/feed.xml` (`?type=project|post|all`, default `project`)
+- **JSON Feed 1.1 (no auth):** `https://vision-api.hossainkhan.com/api/v1/feed.json` (`?type=project|post|all`, default `project`)
 - **OpenAPI 3.1 Spec:** `https://vision-api.hossainkhan.com/api/v1/openapi.json`
 - **Legacy Feed:** `https://vision.hossainkhan.com/photos.json`
 
