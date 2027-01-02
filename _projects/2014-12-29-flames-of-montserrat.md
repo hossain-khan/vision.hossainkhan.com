@@ -1,6 +1,6 @@
 ---
 title: 'Flames of Montserrat 🕯️'
-subtitle: 'f: 2.0, t: 1/33s, l: 3.8mm'
+subtitle: 'f: 2.0, t: 1/33s, l: 3.8mm, OnePlus One'
 date: 2014-12-29 15:50:20
 featured_image: '/images/front-page/IMG_20141229_155020-flames-of-montserrat-1343x1600.jpg'
 ---
